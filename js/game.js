@@ -250,8 +250,8 @@ DQ.Game = class Game {
         return;
       }
 
-      this.quadrupole.update(dt, this.input, () => {
-        this.score += 25;
+      this.quadrupole.update(dt, this.input, (ion, seqBonus) => {
+        this.score += seqBonus ? 40 : 25;
         this._syncHud();
         this._checkLevelGoal();
       });

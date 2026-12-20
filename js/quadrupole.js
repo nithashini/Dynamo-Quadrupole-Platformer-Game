@@ -61,6 +61,14 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
     // Precompute sampled centerline for fast distance/tangent lookup
     this.samples = this._sampleTube(72);
 
+    // Ion routing checkpoints along the winding tube (Phase 11)
+    const cp1 = this.samples[Math.floor(this.samples.length * 0.32)];
+    const cp2 = this.samples[Math.floor(this.samples.length * 0.68)];
+    this.checkpoints = [
+      { x: cp1.x, y: cp1.y, r: 22, label: "CP1", pulse: 0 },
+      { x: cp2.x, y: cp2.y, r: 22, label: "CP2", pulse: 0 }
+    ];
+
     // Dielectric baffle obstacles near tube bends (Phase 7 ion routing challenge)
     this.obstacles = [
       { x: 472, y: 244, r: 13 },
@@ -217,6 +225,7 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       charge, // +1 (red-tinted cation) or -1 (blue-tinted anion)
       r: 4.5 + Math.random() * 1.8,
       life: 9.5,
+      checkpointsHit: 0,
       trail: []
     });
   }
@@ -403,18 +412,29 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
         }
       }
 
+      // Checkpoint progress check along the winding tube
+      for (let c = 0; c < this.checkpoints.length; c++) {
+        const cp = this.checkpoints[c];
+        if (ion.checkpointsHit === c && Math.hypot(ion.x - cp.x, ion.y - cp.y) <= cp.r) {
+          ion.checkpointsHit += 1;
+          cp.pulse = 1.0;
+          this._spawnSparks(cp.x, cp.y, "#34d399", 5);
+        }
+      }
+
       // Collector hit check at right end of winding tube
       if (Math.hypot(ion.x - endPt.x, ion.y - endPt.y) <= 22) {
         this.ionsCollected += 1;
+        const seqBonus = ion.checkpointsHit >= this.checkpoints.length;
         this._spawnSparks(
           endPt.x,
           endPt.y,
-          ion.charge > 0 ? "#f87171" : "#38bdf8",
-          10
+          seqBonus ? "#34d399" : ion.charge > 0 ? "#f87171" : "#38bdf8",
+          seqBonus ? 14 : 10
         );
         this.ions.splice(i, 1);
         if (typeof onIonCollected === "function") {
-          onIonCollected(ion);
+          onIonCollected(ion, seqBonus);
         }
       }
     }
@@ -467,6 +487,25 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
   draw(ctx) {
     // Layer 1: Winding glass/copper ion conduit tube
     this._drawWindingTube(ctx);
+
+    // Layer 1.2: Ion routing checkpoints
+    for (let i = 0; i < this.checkpoints.length; i++) {
+      const cp = this.checkpoints[i];
+      cp.pulse = Math.max(0, cp.pulse - 0.03);
+      ctx.save();
+      ctx.strokeStyle = cp.pulse > 0.05 ? "#34d399" : "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 2 + cp.pulse * 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(cp.x, cp.y, cp.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(186, 230, 253, 0.75)";
+      ctx.font = '700 8px "Cascadia Code", Consolas, monospace';
+      ctx.textAlign = "center";
+      ctx.fillText(cp.label, cp.x, cp.y - cp.r - 4);
+      ctx.restore();
+    }
 
     // Layer 1.5: Dielectric baffle obstacles
     for (let i = 0; i < this.obstacles.length; i++) {
