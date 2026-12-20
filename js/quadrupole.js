@@ -8,24 +8,44 @@ window.DQ = window.DQ || {};
 
 DQ.QuadrupoleSystem = class QuadrupoleSystem {
   constructor(config = {}) {
-    this.cx = config.x ?? 640;
-    this.cy = config.y ?? 266;
-    this.radius = config.radius ?? 76;
-    this.hitRadius = this.radius + 36;
+    const rawNodes =
+      Array.isArray(config.nodes) && config.nodes.length > 0
+        ? config.nodes
+        : [
+            {
+              id: "A",
+              label: "COIL",
+              x: config.x ?? 640,
+              y: config.y ?? 266,
+              radius: config.radius ?? 76
+            }
+          ];
 
-    // Magnetic state
-    this.active = false;       // energized while mouse holds/toggles on coil
-    this.latched = false;      // left-click toggles latched ON/OFF for effortless play
-    this.hovered = false;
-    this.polarity = 1;         // 1 = N-top/bottom, S-left/right | -1 = S-top/bottom, N-left/right
-    this.fieldStrength = 0;    // smoothly animated 0..1
-    this.polarityFlash = 0;    // brief pulse on polarity flip
-    this.flywheelAngle = 0;
-    this.flywheelSpeed = 0.55; // rad/s idle
+    this.nodes = rawNodes.map((n, idx) => ({
+      id: n.id || String.fromCharCode(65 + idx),
+      label: n.label || `NODE ${String.fromCharCode(65 + idx)}`,
+      x: n.x,
+      y: n.y,
+      radius: n.radius ?? 68,
+      hitRadius: (n.radius ?? 68) + 34,
+      active: false,
+      latched: false,
+      hovered: false,
+      polarity: 1,
+      fieldStrength: 0,
+      polarityFlash: 0,
+      flywheelAngle: 0,
+      flywheelSpeed: 0.55
+    }));
+
+    // Convenience aliases for primary node
+    this.cx = this.nodes[0].x;
+    this.cy = this.nodes[0].y;
+    this.radius = this.nodes[0].radius;
     this.time = 0;
 
-    // Winding S-curve ion tube spanning through the quadrupole hub
-    this.tubePoints = [
+    // Winding S-curve ion tube spanning through the quadrupole hub(s)
+    this.tubePoints = config.tubePoints || [
       { x: 350, y: 242 },
       { x: 430, y: 214 },
       { x: 525, y: 298 },
@@ -55,13 +75,17 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
   }
 
   reset() {
-    this.active = false;
-    this.latched = false;
-    this.polarity = 1;
-    this.fieldStrength = 0;
-    this.polarityFlash = 0;
-    this.flywheelAngle = 0;
-    this.flywheelSpeed = 0.55;
+    for (let i = 0; i < this.nodes.length; i++) {
+      const n = this.nodes[i];
+      n.active = false;
+      n.latched = false;
+      n.hovered = false;
+      n.polarity = 1;
+      n.fieldStrength = 0;
+      n.polarityFlash = 0;
+      n.flywheelAngle = 0;
+      n.flywheelSpeed = 0.55;
+    }
     this.ions = [];
     this.spawnTimer = 0;
     this.ionsCollected = 0;
@@ -136,26 +160,30 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
     };
   }
 
-  togglePolarity() {
-    this.polarity *= -1;
-    this.polarityFlash = 1.0;
+  togglePolarity(node = this.nodes[0]) {
+    node.polarity *= -1;
+    node.polarityFlash = 1.0;
     this.pulses.push({
+      x: node.x,
+      y: node.y,
       r: 20,
-      maxR: this.radius + 78,
+      maxR: node.radius + 72,
       life: 0.45,
       maxLife: 0.45,
-      color: this.polarity > 0 ? "248, 113, 113" : "56, 189, 248"
+      color: node.polarity > 0 ? "248, 113, 113" : "56, 189, 248"
     });
   }
 
-  toggleActive() {
-    this.latched = !this.latched;
+  toggleActive(node = this.nodes[0]) {
+    node.latched = !node.latched;
     this.pulses.push({
+      x: node.x,
+      y: node.y,
       r: 18,
-      maxR: this.radius + 58,
+      maxR: node.radius + 54,
       life: 0.4,
       maxLife: 0.4,
-      color: this.latched ? "56, 189, 248" : "148, 163, 184"
+      color: node.latched ? "56, 189, 248" : "148, 163, 184"
     });
   }
 
@@ -193,47 +221,74 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
     }
   }
 
+  _nearestNode(px, py) {
+    let best = this.nodes[0];
+    let bestDist = Infinity;
+    for (let i = 0; i < this.nodes.length; i++) {
+      const n = this.nodes[i];
+      const d = Math.hypot(px - n.x, py - n.y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = n;
+      }
+    }
+    return { node: best, dist: bestDist };
+  }
+
   update(dt, input, onIonCollected) {
     this.time += dt;
 
-    // 1. Mouse hover detection
-    const dxm = input.mouse.worldX - this.cx;
-    const dym = input.mouse.worldY - this.cy;
-    this.hovered = Math.hypot(dxm, dym) <= this.hitRadius;
-
-    // Left-click on coil assembly toggles latched activation
-    if (this.hovered && input.consumeMouseClick && input.consumeMouseClick(0)) {
-      this.toggleActive();
+    // 1. Mouse hover & independent node activation/polarity
+    let hoveredNode = null;
+    for (let i = 0; i < this.nodes.length; i++) {
+      const n = this.nodes[i];
+      const d = Math.hypot(input.mouse.worldX - n.x, input.mouse.worldY - n.y);
+      n.hovered = d <= n.hitRadius;
+      if (n.hovered) hoveredNode = n;
     }
 
-    // Right-click on coil OR pressing E alternates magnetic polarity
-    const rightClickedCoil =
-      this.hovered && input.consumeMouseClick && input.consumeMouseClick(2);
-    if (rightClickedCoil || input.wasPressed("KeyE") || input.wasPressed("KeyQ")) {
-      this.togglePolarity();
+    if (hoveredNode && input.consumeMouseClick && input.consumeMouseClick(0)) {
+      this.toggleActive(hoveredNode);
     }
 
-    // Coil is energized if latched ON OR held with left mouse button anywhere on coil
-    this.active = this.latched || (this.hovered && input.mouse.down);
+    const rightClicked =
+      hoveredNode && input.consumeMouseClick && input.consumeMouseClick(2);
+    if (rightClicked) {
+      this.togglePolarity(hoveredNode);
+    } else if (input.wasPressed("KeyE") || input.wasPressed("KeyQ")) {
+      if (hoveredNode) {
+        this.togglePolarity(hoveredNode);
+      } else {
+        for (let i = 0; i < this.nodes.length; i++) {
+          this.togglePolarity(this.nodes[i]);
+        }
+      }
+    }
 
-    // Smooth field ramp & flywheel rotation
-    const targetField = this.active ? 1.0 : 0.0;
-    this.fieldStrength += (targetField - this.fieldStrength) * Math.min(1, dt * 7);
-    this.polarityFlash = Math.max(0, this.polarityFlash - dt * 2.8);
+    let anyActive = false;
+    for (let i = 0; i < this.nodes.length; i++) {
+      const n = this.nodes[i];
+      n.active = n.latched || (n.hovered && input.mouse.down);
+      if (n.active) anyActive = true;
 
-    const targetSpeed = this.active ? 3.2 * this.polarity : 0.55 * this.polarity;
-    this.flywheelSpeed += (targetSpeed - this.flywheelSpeed) * Math.min(1, dt * 4.5);
-    this.flywheelAngle += this.flywheelSpeed * dt;
+      const targetField = n.active ? 1.0 : 0.0;
+      n.fieldStrength += (targetField - n.fieldStrength) * Math.min(1, dt * 7);
+      n.polarityFlash = Math.max(0, n.polarityFlash - dt * 2.8);
+
+      const targetSpeed = n.active ? 3.2 * n.polarity : 0.55 * n.polarity;
+      n.flywheelSpeed += (targetSpeed - n.flywheelSpeed) * Math.min(1, dt * 4.5);
+      n.flywheelAngle += n.flywheelSpeed * dt;
+    }
 
     // 2. Spawn drifting ions from left emitter port
     this.spawnTimer += dt;
-    const spawnInterval = this.active ? 0.58 : 0.92;
-    if (this.spawnTimer >= spawnInterval && this.ions.length < 22) {
+    const spawnInterval = anyActive ? 0.58 : 0.92;
+    if (this.spawnTimer >= spawnInterval && this.ions.length < 24) {
       this.spawnTimer = 0;
       this._spawnIon();
     }
 
-    // 3. Update ions with magnetic field forces & tube focusing
+    // 3. Update ions with nearest-node magnetic field forces & tube focusing
     const endPt = this.samples[this.samples.length - 1];
     for (let i = this.ions.length - 1; i >= 0; i--) {
       const ion = this.ions[i];
@@ -248,32 +303,31 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       if (ion.trail.length > 9) ion.trail.shift();
 
       const nearest = this._nearestTubeSample(ion.x, ion.y);
+      const { node, dist: nodeDist } = this._nearestNode(ion.x, ion.y);
 
-      if (this.fieldStrength > 0.05) {
+      if (node.fieldStrength > 0.05) {
         // Focusing force pulls ions toward the winding tube centerline
         const fx = nearest.x - ion.x;
         const fy = nearest.y - ion.y;
-        const matchBonus = ion.charge * this.polarity > 0 ? 1.25 : 0.85;
-        const focusGain = 8.4 * this.fieldStrength * matchBonus;
+        const matchBonus = ion.charge * node.polarity > 0 ? 1.25 : 0.85;
+        const focusGain = 8.4 * node.fieldStrength * matchBonus;
 
-        ion.vx += (fx * focusGain + nearest.tx * 92 * this.fieldStrength) * dt;
-        ion.vy += (fy * focusGain + nearest.ty * 92 * this.fieldStrength) * dt;
+        ion.vx += (fx * focusGain + nearest.tx * 92 * node.fieldStrength) * dt;
+        ion.vy += (fy * focusGain + nearest.ty * 92 * node.fieldStrength) * dt;
 
-        // Subtle quadrupole swirl around center hub for visual realism
-        const rx = ion.x - this.cx;
-        const ry = ion.y - this.cy;
-        const rDist = Math.hypot(rx, ry);
-        if (rDist < this.radius + 52 && rDist > 8) {
-          const swirl = (38 * this.fieldStrength * this.polarity * ion.charge) / (rDist * 0.12 + 4);
-          ion.vx += (-ry / rDist) * swirl * dt;
-          ion.vy += (rx / rDist) * swirl * dt;
+        // Subtle quadrupole swirl around nearest active node hub
+        const rx = ion.x - node.x;
+        const ry = ion.y - node.y;
+        if (nodeDist < node.radius + 52 && nodeDist > 8) {
+          const swirl = (38 * node.fieldStrength * node.polarity * ion.charge) / (nodeDist * 0.12 + 4);
+          ion.vx += (-ry / nodeDist) * swirl * dt;
+          ion.vy += (rx / nodeDist) * swirl * dt;
         }
 
-        // Mild damping keeps guided flow smooth inside the winding glass conduit
         ion.vx *= 0.965;
         ion.vy *= 0.965;
       } else {
-        // Dormant state: ions drift gently and wander outward slightly
+        // Dormant node sector: ions drift gently and wander outward slightly
         ion.vx += (28 - ion.vx) * dt * 0.5;
         ion.vy += Math.sin(this.time * 2.2 + i) * 24 * dt;
         ion.vx *= 0.992;
@@ -354,10 +408,17 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
   }
 
   getStatus() {
+    let activeCount = 0;
+    for (let i = 0; i < this.nodes.length; i++) {
+      if (this.nodes[i].active) activeCount += 1;
+    }
+    const primary = this.nodes[0];
     return {
-      active: this.active,
-      polarity: this.polarity,
-      polarityLabel: this.polarity > 0 ? "N·S / S·N" : "S·N / N·S",
+      active: activeCount > 0,
+      activeCount,
+      totalNodes: this.nodes.length,
+      polarity: primary.polarity,
+      polarityLabel: primary.polarity > 0 ? "N·S / S·N" : "S·N / N·S",
       ionsCollected: this.ionsCollected,
       ionTarget: this.ionTarget,
       goalReached: this.ionsCollected >= this.ionTarget
@@ -387,11 +448,11 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       ctx.restore();
     }
 
-    // Layer 2: Magnetic field activation aura & streamlines
-    this._drawFieldEffects(ctx);
-
-    // Layer 3: Four-pole flywheel-coil assembly
-    this._drawQuadrupoleAssembly(ctx);
+    // Layer 2 & 3: Each quadrupole node's field effects & assembly
+    for (let i = 0; i < this.nodes.length; i++) {
+      this._drawFieldEffects(ctx, this.nodes[i]);
+      this._drawQuadrupoleAssembly(ctx, this.nodes[i]);
+    }
 
     // Layer 4: Drifting ions inside/around the tube
     this._drawIons(ctx);
@@ -403,7 +464,7 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       ctx.strokeStyle = `rgba(${p.color}, ${a.toFixed(3)})`;
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(this.cx, this.cy, p.r, 0, Math.PI * 2);
+      ctx.arc(p.x ?? this.cx, p.y ?? this.cy, p.r, 0, Math.PI * 2);
       ctx.stroke();
     }
 
@@ -528,17 +589,17 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
     ctx.restore();
   }
 
-  _drawFieldEffects(ctx) {
-    if (this.fieldStrength < 0.03 && !this.hovered) return;
+  _drawFieldEffects(ctx, node) {
+    if (node.fieldStrength < 0.03 && !node.hovered) return;
 
     ctx.save();
-    ctx.translate(this.cx, this.cy);
+    ctx.translate(node.x, node.y);
 
     // Soft radial energy aura
-    const auraR = this.radius + 54;
+    const auraR = node.radius + 50;
     const aura = ctx.createRadialGradient(0, 0, 14, 0, 0, auraR);
-    const primaryRgb = this.polarity > 0 ? "248, 113, 113" : "56, 189, 248";
-    const alpha = Math.max(this.fieldStrength * 0.28, this.hovered ? 0.1 : 0);
+    const primaryRgb = node.polarity > 0 ? "248, 113, 113" : "56, 189, 248";
+    const alpha = Math.max(node.fieldStrength * 0.28, node.hovered ? 0.1 : 0);
     aura.addColorStop(0, `rgba(${primaryRgb}, ${alpha.toFixed(3)})`);
     aura.addColorStop(1, `rgba(${primaryRgb}, 0)`);
     ctx.fillStyle = aura;
@@ -547,10 +608,10 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
     ctx.fill();
 
     // Animated quadrupole hyperbolic field arcs connecting adjacent N <-> S poles
-    if (this.fieldStrength > 0.05) {
-      const fAlpha = (0.18 + this.fieldStrength * 0.48 + this.polarityFlash * 0.25).toFixed(3);
+    if (node.fieldStrength > 0.05) {
+      const fAlpha = (0.18 + node.fieldStrength * 0.48 + node.polarityFlash * 0.25).toFixed(3);
       ctx.strokeStyle =
-        this.polarity > 0
+        node.polarity > 0
           ? `rgba(248, 113, 113, ${fAlpha})`
           : `rgba(56, 189, 248, ${fAlpha})`;
       ctx.lineWidth = 2;
@@ -558,11 +619,11 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
         ctx.save();
         ctx.rotate((i * Math.PI) / 2 + Math.PI / 4);
         ctx.beginPath();
-        ctx.moveTo(0, -this.radius * 0.85);
+        ctx.moveTo(0, -node.radius * 0.85);
         ctx.quadraticCurveTo(
           14 + Math.sin(this.time * 7 + i) * 5,
           -14 - Math.sin(this.time * 7 + i) * 5,
-          this.radius * 0.85,
+          node.radius * 0.85,
           0
         );
         ctx.stroke();
@@ -573,31 +634,31 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
     ctx.restore();
   }
 
-  _drawQuadrupoleAssembly(ctx) {
+  _drawQuadrupoleAssembly(ctx, node) {
     ctx.save();
-    ctx.translate(this.cx, this.cy);
+    ctx.translate(node.x, node.y);
 
     // Structural hanger struts to overhead gantry
     ctx.strokeStyle = "#334b60";
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.moveTo(-42, -this.radius + 10);
-    ctx.lineTo(-42, -196);
-    ctx.moveTo(42, -this.radius + 10);
-    ctx.lineTo(42, -196);
+    ctx.moveTo(-36, -node.radius + 10);
+    ctx.lineTo(-36, -node.y + 82);
+    ctx.moveTo(36, -node.radius + 10);
+    ctx.lineTo(36, -node.y + 82);
     ctx.stroke();
 
     // Hover / Active targeting ring
-    if (this.hovered || this.active) {
-      ctx.strokeStyle = this.active
-        ? this.polarity > 0
+    if (node.hovered || node.active) {
+      ctx.strokeStyle = node.active
+        ? node.polarity > 0
           ? "rgba(248, 113, 113, 0.72)"
           : "rgba(56, 189, 248, 0.72)"
         : "rgba(226, 232, 240, 0.45)";
       ctx.lineWidth = 2;
       ctx.setLineDash([8, 6]);
       ctx.beginPath();
-      ctx.arc(0, 0, this.radius + 28, 0, Math.PI * 2);
+      ctx.arc(0, 0, node.radius + 26, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -606,78 +667,76 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
     ctx.strokeStyle = "#2b4154";
     ctx.lineWidth = 10;
     ctx.beginPath();
-    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+    ctx.arc(0, 0, node.radius, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.strokeStyle = "#d9822b";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(0, 0, this.radius + 5, 0, Math.PI * 2);
+    ctx.arc(0, 0, node.radius + 5, 0, Math.PI * 2);
     ctx.stroke();
 
     // Rotating internal flywheel & spokes
     ctx.save();
-    ctx.rotate(this.flywheelAngle);
+    ctx.rotate(node.flywheelAngle);
     ctx.strokeStyle = "#48657e";
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(0, 0, this.radius - 16, 0, Math.PI * 2);
+    ctx.arc(0, 0, node.radius - 16, 0, Math.PI * 2);
     ctx.stroke();
 
     for (let i = 0; i < 4; i++) {
       const a = (i * Math.PI) / 2;
-      ctx.strokeStyle = this.active ? "#7fa9c9" : "#385269";
+      ctx.strokeStyle = node.active ? "#7fa9c9" : "#385269";
       ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(a) * (this.radius - 16), Math.sin(a) * (this.radius - 16));
+      ctx.lineTo(Math.cos(a) * (node.radius - 16), Math.sin(a) * (node.radius - 16));
       ctx.stroke();
     }
 
     // Center hub core
     ctx.fillStyle = "#162432";
-    ctx.strokeStyle = this.active
-      ? this.polarity > 0
+    ctx.strokeStyle = node.active
+      ? node.polarity > 0
         ? "#f87171"
         : "#38bdf8"
       : "#64748b";
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(0, 0, 16, 0, Math.PI * 2);
+    ctx.arc(0, 0, 15, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
 
     // Four magnetic poles around the flywheel (N=red, S=blue, alternating!)
     const poles = [
-      { angle: -Math.PI / 2, isNorth: this.polarity > 0 }, // Top
-      { angle: 0, isNorth: this.polarity < 0 },            // Right
-      { angle: Math.PI / 2, isNorth: this.polarity > 0 },  // Bottom
-      { angle: Math.PI, isNorth: this.polarity < 0 }       // Left
+      { angle: -Math.PI / 2, isNorth: node.polarity > 0 }, // Top
+      { angle: 0, isNorth: node.polarity < 0 },            // Right
+      { angle: Math.PI / 2, isNorth: node.polarity > 0 },  // Bottom
+      { angle: Math.PI, isNorth: node.polarity < 0 }       // Left
     ];
 
     for (let i = 0; i < poles.length; i++) {
       const pole = poles[i];
-      const px = Math.cos(pole.angle) * this.radius;
-      const py = Math.sin(pole.angle) * this.radius;
+      const px = Math.cos(pole.angle) * node.radius;
+      const py = Math.sin(pole.angle) * node.radius;
 
       const fill = pole.isNorth ? "#ef4444" : "#0ea5e9";
       const glow = pole.isNorth ? "#f87171" : "#38bdf8";
 
-      // Copper coil collar around each pole
       ctx.fillStyle = "#9a5417";
       ctx.beginPath();
-      ctx.arc(px, py, 20, 0, Math.PI * 2);
+      ctx.arc(px, py, 19, 0, Math.PI * 2);
       ctx.fill();
 
-      // Glowing magnetic pole cap
       ctx.fillStyle = fill;
-      if (this.active) {
+      if (node.active) {
         ctx.shadowColor = glow;
-        ctx.shadowBlur = 18;
+        ctx.shadowBlur = 16;
       }
       ctx.beginPath();
-      ctx.arc(px, py, 15.5, 0, Math.PI * 2);
+      ctx.arc(px, py, 14.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
 
@@ -685,21 +744,22 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // Pole polarity letter
       ctx.fillStyle = "#08121b";
-      ctx.font = '800 13px "Cascadia Code", Consolas, monospace';
+      ctx.font = '800 12px "Cascadia Code", Consolas, monospace';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(pole.isNorth ? "N" : "S", px, py + 0.5);
     }
 
-    // Small status prompt beneath coil when dormant
-    if (!this.active) {
-      ctx.fillStyle = "rgba(186, 214, 232, 0.78)";
-      ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
-      ctx.textAlign = "center";
-      ctx.fillText("CLICK COIL TO ACTIVATE · E TO FLIP", 0, this.radius + 36);
-    }
+    // Node label & active/inactive indicator
+    ctx.fillStyle = node.active ? "#34d399" : "rgba(186, 214, 232, 0.72)";
+    ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.fillText(
+      `${node.label} · ${node.active ? "ON" : "OFF"}`,
+      0,
+      node.radius + 32
+    );
 
     ctx.restore();
   }

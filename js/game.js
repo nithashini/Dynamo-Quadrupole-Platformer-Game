@@ -20,7 +20,9 @@ DQ.Game = class Game {
     this.unlockedLevel = this._loadUnlockedLevel();
     this.level = new DQ.Level(this.currentLevelId);
     this.quadrupole = new DQ.QuadrupoleSystem({
-      ...this.level.data.coilMountPreview,
+      ...(this.level.data.coilMountPreview || {}),
+      nodes: this.level.data.coilNodes,
+      tubePoints: this.level.data.tubePoints,
       ionTarget: this.level.data.ionTarget
     });
     this.wind = new DQ.WindSystem(
@@ -71,7 +73,9 @@ DQ.Game = class Game {
     this.currentLevelId = levelId;
     this.level = new DQ.Level(levelId);
     this.quadrupole = new DQ.QuadrupoleSystem({
-      ...this.level.data.coilMountPreview,
+      ...(this.level.data.coilMountPreview || {}),
+      nodes: this.level.data.coilNodes,
+      tubePoints: this.level.data.tubePoints,
       ionTarget: this.level.data.ionTarget
     });
     this.player.reset(this.level.data.spawn.x, this.level.data.spawn.y);
@@ -287,7 +291,12 @@ DQ.Game = class Game {
 
     if (this.ui.hudCoil && this.quadrupole) {
       const qs = this.quadrupole.getStatus();
-      this.ui.hudCoil.textContent = qs.active ? "ACTIVE" : "STANDBY";
+      this.ui.hudCoil.textContent =
+        qs.totalNodes > 1
+          ? `${qs.activeCount}/${qs.totalNodes} ON`
+          : qs.active
+            ? "ACTIVE"
+            : "STANDBY";
       this.ui.hudCoil.className = `hud-value mono coil-badge ${qs.active ? (qs.polarity > 0 ? "pole-red" : "pole-blue") : "idle"}`;
       this.ui.hudPolarity.textContent = qs.polarityLabel;
       this.ui.hudIons.textContent = `${qs.ionsCollected}/${qs.ionTarget}`;

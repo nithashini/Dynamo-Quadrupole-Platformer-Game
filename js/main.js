@@ -76,7 +76,7 @@
           btn.disabled = game.unlockedLevel < 3;
           btn.classList.toggle("locked", game.unlockedLevel < 3);
           btn.textContent = game.unlockedLevel >= 3
-            ? "L3 · Quadrupole Network (Phase 9)"
+            ? "L3 · Quadrupole Network"
             : "L3 · Quadrupole Network 🔒";
         } else if (unlocked || lvl <= 2) {
           btn.disabled = false;
@@ -97,10 +97,21 @@
         refreshLevelButtons();
       });
     }
+    if (ui.btnLvl3) {
+      ui.btnLvl3.addEventListener("click", () => {
+        if (game.unlockedLevel >= 3) {
+          game.selectLevel(3);
+          refreshLevelButtons();
+        }
+      });
+    }
 
     ui.btnNextLevel.addEventListener("click", () => {
       if (game.currentLevelId === 1) {
         game.enterPlay(2);
+        refreshLevelButtons();
+      } else if (game.currentLevelId === 2) {
+        game.enterPlay(3);
         refreshLevelButtons();
       } else if (ui.nextLevelNote) {
         ui.nextLevelNote.classList.remove("hidden");

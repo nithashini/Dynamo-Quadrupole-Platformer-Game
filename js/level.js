@@ -71,6 +71,51 @@ DQ.LEVELS = {
       { x: 64, y: 344, w: 200, h: 24, style: "steel", solid: true },
       { x: 994, y: 368, w: 250, h: 28, style: "steel", solid: true, hazardTrim: true }
     ]
+  },
+
+  3: {
+    id: 3,
+    name: "Quadrupole Network",
+    phaseLabel: "L3 · P9",
+    ionTarget: 8,
+    tokenTarget: 3,
+    timeLimit: 110,
+    spawn: { x: 84, y: 524 },
+    exit: { x: 1122, y: 272, w: 66, h: 96 },
+    coilNodes: [
+      { id: "A", label: "NODE A", x: 405, y: 270, radius: 64 },
+      { id: "B", label: "NODE B", x: 640, y: 206, radius: 64 },
+      { id: "C", label: "NODE C", x: 875, y: 276, radius: 64 }
+    ],
+    tubePoints: [
+      { x: 250, y: 250 },
+      { x: 330, y: 224 },
+      { x: 405, y: 270 },
+      { x: 522, y: 250 },
+      { x: 640, y: 206 },
+      { x: 758, y: 248 },
+      { x: 875, y: 276 },
+      { x: 960, y: 238 },
+      { x: 1030, y: 274 }
+    ],
+    platforms: [
+      // Left & right concrete decks
+      { x: 0, y: 580, w: 290, h: 140, style: "concrete", solid: true },
+      { x: 990, y: 580, w: 290, h: 140, style: "concrete", solid: true },
+
+      // Interconnected lower & mid catwalks
+      { x: 340, y: 560, w: 240, h: 24, style: "catwalk", solid: true },
+      { x: 700, y: 560, w: 240, h: 24, style: "catwalk", solid: true },
+
+      // Node A, B, C access platforms
+      { x: 290, y: 446, w: 210, h: 24, style: "steel", solid: true, hazardTrim: true },
+      { x: 535, y: 382, w: 210, h: 24, style: "steel", solid: true, hazardTrim: true },
+      { x: 780, y: 446, w: 210, h: 24, style: "steel", solid: true, hazardTrim: true },
+
+      // Upper-left & upper-right balconies
+      { x: 64, y: 352, w: 180, h: 24, style: "steel", solid: true },
+      { x: 1010, y: 368, w: 234, h: 28, style: "steel", solid: true, hazardTrim: true }
+    ]
   }
 };
 

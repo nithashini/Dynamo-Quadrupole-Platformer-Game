@@ -15,7 +15,7 @@ Structure: **5 playable levels × 4 development phases = 20 total phases**.
 - [x] **Phase 8 (Complete):** Complete Level 2 (Wind Turbine Crossing) — combined movement + coil + wind gust + token (`3`) + ion (`6`) objective, `90s` countdown timer, win & lose screens, instant restart, and `localStorage` progress saving unlocking Level 3.
 
 ## Level 3: Quadrupole Network
-- [ ] **Phase 9:** Level 3 chamber layout and multi-node quadrupole architecture.
+- [x] **Phase 9 (Complete):** Multiple magnetic nodes — 3-node Quadrupole Network (`NODE A`, `NODE B`, `NODE C`) in Level 3 with independent mouse activation/polarity, inter-node ion focusing, interconnected platforms, and HUD active-node counter.
 - [ ] **Phase 10:** Linked magnetic nodes with independent mouse targeting and field-line coupling.
 - [ ] **Phase 11:** Multi-branch winding tubes and synchronized ion relay routing.
 - [ ] **Phase 12:** Level 3 alternating phase cascades, HUD node indicators, and win/loss verification.
