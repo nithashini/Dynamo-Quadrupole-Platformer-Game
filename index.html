@@ -13,7 +13,7 @@
       <div class="hud-group hud-left">
         <div class="hud-badge">
           <span class="hud-label">SECTOR</span>
-          <span id="hud-level" class="hud-value">L1 · P2</span>
+          <span id="hud-level" class="hud-value">L1 · P3</span>
         </div>
         <div class="hud-badge">
           <span class="hud-label">ZONE</span>
@@ -22,6 +22,18 @@
       </div>
 
       <div class="hud-group hud-center">
+        <div class="hud-badge">
+          <span class="hud-label">COIL</span>
+          <span id="hud-coil" class="hud-value mono coil-badge idle">STANDBY</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">FIELD</span>
+          <span id="hud-polarity" class="hud-value mono">N·S / S·N</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">IONS</span>
+          <span id="hud-ions" class="hud-value mono">0</span>
+        </div>
         <div class="hud-meter" title="Integrity (full system arrives in later phases)">
           <span class="hud-label">HULL</span>
           <div class="meter-track">
@@ -61,12 +73,12 @@
             <div class="emblem-core"></div>
           </div>
 
-          <p class="eyebrow">HYDROELECTRIC STATION 04 · PHASE 2 OF 20</p>
+          <p class="eyebrow">HYDROELECTRIC STATION 04 · PHASE 3 OF 20</p>
           <h1 class="game-title">
             DYNAMO <span class="accent">QUADRUPOLE</span>
           </h1>
           <p class="subtitle">
-            Level 1: <strong>Magnetic Awakening</strong> — Player Exosuit, Movement &amp; Physics
+            Level 1: <strong>Magnetic Awakening</strong> — Four-Pole Coil, Polarity &amp; Drifting Ions
           </p>
 
           <div class="title-actions">
@@ -77,20 +89,19 @@
           </div>
 
           <div class="controls-strip" aria-label="Controls">
-            <span class="ctrl-item"><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> Move</span>
+            <span class="ctrl-item"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Move</span>
             <span class="ctrl-item"><kbd>Space</kbd> Jump</span>
-            <span class="ctrl-item"><kbd>R</kbd> Reset</span>
-            <span class="ctrl-item"><kbd>Tab</kbd> Telemetry</span>
-            <span class="ctrl-item"><kbd>Esc</kbd> Main Screen</span>
+            <span class="ctrl-item"><kbd>Click</kbd> Activate Coil</span>
+            <span class="ctrl-item"><kbd>Right-Click</kbd> / <kbd>E</kbd> Flip Polarity</span>
           </div>
 
           <div class="phase-indicator">
             <span class="phase-dot active"></span>
             <span class="phase-dot active"></span>
-            <span class="phase-dot"></span>
+            <span class="phase-dot active"></span>
             <span class="phase-dot"></span>
             <span class="phase-sep"></span>
-            <span class="phase-text">BUILD 02/20 · PLAYER &amp; PHYSICS ACTIVE</span>
+            <span class="phase-text">BUILD 03/20 · QUADRUPOLE COIL ACTIVE</span>
           </div>
         </div>
       </section>
@@ -115,11 +126,11 @@
 
       <!-- Compact Footer Hint during Gameplay -->
       <div id="gameplay-hint" class="gameplay-hint hidden">
-        <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Move</span>
+        <span><kbd>Click</kbd> Coil ON/OFF</span>
+        <span><kbd>Right-Click</kbd>/<kbd>E</kbd> Flip N/S</span>
+        <span><kbd>A</kbd><kbd>D</kbd> Move</span>
         <span><kbd>Space</kbd> Jump</span>
-        <span><kbd>R</kbd> Reset</span>
-        <span><kbd>Tab</kbd> Telemetry</span>
-        <span class="hint-muted">Phase 2: Movement, Gravity &amp; Collisions</span>
+        <span class="hint-muted">Phase 3: Focus drifting ions through the winding tube</span>
       </div>
     </main>
   </div>
@@ -131,6 +142,7 @@
   <script src="js/player.js"></script>
   <script src="js/environment.js"></script>
   <script src="js/level.js"></script>
+  <script src="js/quadrupole.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/game.js"></script>
   <script src="js/main.js"></script>

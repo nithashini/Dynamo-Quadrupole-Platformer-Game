@@ -76,8 +76,13 @@ DQ.Renderer = class Renderer {
     // Layer 1: Hydroelectric turbine hall backdrop
     game.environment.draw(ctx, parallaxOffsetX);
 
-    // Layer 2: Level geometry, inactive coil bay & exit landmark
+    // Layer 2: Level geometry & exit landmark
     game.level.draw(ctx, game.elapsedTime);
+
+    // Layer 2.5: Quadrupole flywheel-coil assembly, winding tube & ions (Phase 3)
+    if (game.quadrupole) {
+      game.quadrupole.draw(ctx);
+    }
 
     // Layer 3: Player engineer
     game.player.draw(ctx);

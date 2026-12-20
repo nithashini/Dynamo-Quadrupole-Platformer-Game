@@ -10,7 +10,7 @@ DQ.LEVELS = {
   1: {
     id: 1,
     name: "Magnetic Awakening",
-    phaseLabel: "L1 · P2",
+    phaseLabel: "L1 · P3",
     spawn: { x: 112, y: 524 },
     exit: { x: 1122, y: 272, w: 66, h: 96 },
     // Placeholder coordinates for upcoming quadrupole flywheel-coil mount
@@ -50,12 +50,7 @@ DQ.Level = class Level {
   }
 
   draw(ctx, time) {
-    // Inactive quadrupole structural frame preview (signals where Phase 2 goes)
-    if (this.data.coilMountPreview) {
-      this._drawCoilMountPreview(ctx, this.data.coilMountPreview, time);
-    }
-
-    // Exit bay door landmark (visual only in Phase 1; win condition in later phases)
+    // Exit bay door landmark (visual only in Phase 3; win condition in later phases)
     if (this.data.exit) {
       this._drawExitBay(ctx, this.data.exit, time);
     }

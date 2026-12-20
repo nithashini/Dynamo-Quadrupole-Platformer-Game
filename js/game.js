@@ -17,6 +17,7 @@ DQ.Game = class Game {
       DQ.CONFIG.WORLD_HEIGHT
     );
     this.level = new DQ.Level(DQ.CONFIG.CURRENT_LEVEL);
+    this.quadrupole = new DQ.QuadrupoleSystem(this.level.data.coilMountPreview);
     this.player = new DQ.Player(
       this.level.data.spawn.x,
       this.level.data.spawn.y
@@ -48,6 +49,7 @@ DQ.Game = class Game {
     this.state = "playing";
     this.runTimer = 0;
     this.score = 0;
+    this.quadrupole.reset();
     this.player.reset(this.level.data.spawn.x, this.level.data.spawn.y);
 
     this.ui.titleScreen.classList.add("hidden");
@@ -133,6 +135,7 @@ DQ.Game = class Game {
 
       if (this.input.wasPressed("KeyR")) {
         this.player.reset(this.level.data.spawn.x, this.level.data.spawn.y);
+        this.quadrupole.reset();
       }
 
       if (this.input.wasPressed("Tab")) {
@@ -141,6 +144,9 @@ DQ.Game = class Game {
       }
 
       this.runTimer += dt;
+      this.quadrupole.update(dt, this.input, () => {
+        this.score += 25;
+      });
       this.player.update(dt, this.input, this.level.platforms, this.level.worldBounds);
 
       this._hudSyncTimer += dt;
@@ -164,6 +170,14 @@ DQ.Game = class Game {
     const pct = Math.max(0, Math.min(100, (this.player.health / this.player.maxHealth) * 100));
     this.ui.hudHealthBar.style.width = `${pct}%`;
     this.ui.hudHealthText.textContent = String(Math.round(this.player.health));
+
+    if (this.ui.hudCoil && this.quadrupole) {
+      const qs = this.quadrupole.getStatus();
+      this.ui.hudCoil.textContent = qs.active ? "ACTIVE" : "STANDBY";
+      this.ui.hudCoil.className = `hud-value mono coil-badge ${qs.active ? (qs.polarity > 0 ? "pole-red" : "pole-blue") : "idle"}`;
+      this.ui.hudPolarity.textContent = qs.polarityLabel;
+      this.ui.hudIons.textContent = String(qs.ionsCollected);
+    }
   }
 
   _syncTelemetry() {

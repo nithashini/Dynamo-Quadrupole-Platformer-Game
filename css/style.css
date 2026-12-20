@@ -149,6 +149,32 @@ body {
   transform: translateY(1px);
 }
 
+.coil-badge {
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.coil-badge.idle {
+  color: #94a3b8;
+  background: rgba(51, 65, 85, 0.45);
+}
+
+.coil-badge.pole-red {
+  color: #fee2e2;
+  background: rgba(239, 68, 68, 0.32);
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  box-shadow: 0 0 10px rgba(248, 113, 113, 0.35);
+}
+
+.coil-badge.pole-blue {
+  color: #e0f2fe;
+  background: rgba(14, 165, 233, 0.32);
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
 /* ---------- Main Canvas Stage ---------- */
 #stage {
   flex: 1;

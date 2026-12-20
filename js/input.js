@@ -12,14 +12,16 @@ DQ.Input = class InputManager {
     this.justPressed = new Set();
     this.jumpBufferTimer = 0;
 
-    // Reserved mouse state for magnetic coil activation (Phase 2+)
+    // Mouse state for magnetic coil activation (Phase 3+)
     this.mouse = {
       screenX: 0,
       screenY: 0,
       worldX: 0,
       worldY: 0,
       down: false,
-      rightDown: false
+      rightDown: false,
+      clickedLeft: false,
+      clickedRight: false
     };
 
     this._onKeyDown = this._handleKeyDown.bind(this);
@@ -28,6 +30,7 @@ DQ.Input = class InputManager {
     this._onMouseMove = this._handleMouseMove.bind(this);
     this._onMouseDown = this._handleMouseDown.bind(this);
     this._onMouseUp = this._handleMouseUp.bind(this);
+    this._onContextMenu = (e) => e.preventDefault();
 
     window.addEventListener("keydown", this._onKeyDown);
     window.addEventListener("keyup", this._onKeyUp);
@@ -36,6 +39,7 @@ DQ.Input = class InputManager {
     if (canvas) {
       canvas.addEventListener("mousemove", this._onMouseMove);
       canvas.addEventListener("mousedown", this._onMouseDown);
+      canvas.addEventListener("contextmenu", this._onContextMenu);
       window.addEventListener("mouseup", this._onMouseUp);
     }
   }
@@ -82,8 +86,26 @@ DQ.Input = class InputManager {
   }
 
   _handleMouseDown(event) {
-    if (event.button === 0) this.mouse.down = true;
-    if (event.button === 2) this.mouse.rightDown = true;
+    if (event.button === 0) {
+      this.mouse.down = true;
+      this.mouse.clickedLeft = true;
+    }
+    if (event.button === 2) {
+      this.mouse.rightDown = true;
+      this.mouse.clickedRight = true;
+    }
+  }
+
+  consumeMouseClick(button = 0) {
+    if (button === 0 && this.mouse.clickedLeft) {
+      this.mouse.clickedLeft = false;
+      return true;
+    }
+    if (button === 2 && this.mouse.clickedRight) {
+      this.mouse.clickedRight = false;
+      return true;
+    }
+    return false;
   }
 
   _handleMouseUp(event) {
@@ -129,6 +151,8 @@ DQ.Input = class InputManager {
 
   endFrame() {
     this.justPressed.clear();
+    this.mouse.clickedLeft = false;
+    this.mouse.clickedRight = false;
   }
 
   destroy() {
