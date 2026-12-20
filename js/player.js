@@ -27,6 +27,7 @@ DQ.Player = class Player {
     this.coyoteTimer = 0;
     this.health = cfg.MAX_HEALTH;
     this.maxHealth = cfg.MAX_HEALTH;
+    this.invulnTimer = 0;
 
     // Explicit animation state machine
     this.animState = "idle"; // "idle" | "walk" | "jump" | "fall"
@@ -61,6 +62,7 @@ DQ.Player = class Player {
     this.onWaterBarrier = false;
     this.coyoteTimer = 0;
     this.health = this.maxHealth;
+    this.invulnTimer = 0;
     this.animState = "idle";
     this.runCycle = 0;
     this.leanAngle = 0;
@@ -126,9 +128,20 @@ DQ.Player = class Player {
     });
   }
 
+  takeDamage(amount) {
+    if (this.invulnTimer > 0) return false;
+    this.health = Math.max(0, this.health - amount);
+    this.invulnTimer = 1.2;
+    this.vy = -340;
+    return true;
+  }
+
   update(dt, input, solids, worldBounds) {
     const cfg = DQ.CONFIG.PLAYER;
     this.animTime += dt;
+    if (this.invulnTimer > 0) {
+      this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+    }
 
     // --- 1. Horizontal Movement (Arrow Keys + A/D) ---
     const moveAxis = input.getMoveAxis();

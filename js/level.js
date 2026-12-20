@@ -121,9 +121,16 @@ DQ.LEVELS = {
   4: {
     id: 4,
     name: "Backspin Crisis",
-    phaseLabel: "L4 · P14",
+    phaseLabel: "L4 · P15",
     theme: "crisis",
     enableTorque: true,
+    hazardZones: [
+      { x: 240, y: 626, w: 140, h: 48, label: "TURBINE ARC" },
+      { x: 900, y: 626, w: 140, h: 48, label: "TURBINE ARC" }
+    ],
+    checkpoints: [
+      { x: 585, y: 340, w: 48, h: 52, spawnX: 592, spawnY: 326 }
+    ],
     ionTarget: 8,
     tokenTarget: 3,
     timeLimit: 120,
@@ -178,6 +185,8 @@ DQ.Level = class Level {
       dy: 0
     }));
     this.time = 0;
+    this.hazardZones = (this.data.hazardZones || []).map((h) => ({ ...h }));
+    this.checkpoints = (this.data.checkpoints || []).map((c) => ({ ...c, active: false }));
     this.worldBounds = { ...DQ.CONFIG.WORLD_BOUNDS };
   }
 
@@ -220,6 +229,41 @@ DQ.Level = class Level {
     // Platforms
     for (let i = 0; i < this.platforms.length; i++) {
       this._drawPlatform(ctx, this.platforms[i]);
+    }
+
+    // Dangerous turbine hazard zones (Phase 15)
+    for (let i = 0; i < this.hazardZones.length; i++) {
+      const hz = this.hazardZones[i];
+      const pulse = 0.35 + 0.3 * Math.sin(time * 8 + i);
+      ctx.save();
+      ctx.fillStyle = `rgba(239, 68, 68, ${pulse.toFixed(2)})`;
+      ctx.fillRect(hz.x, hz.y, hz.w, hz.h);
+      ctx.strokeStyle = "#f87171";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(hz.x, hz.y, hz.w, hz.h);
+      ctx.fillStyle = "#fee2e2";
+      ctx.font = '800 9px "Cascadia Code", Consolas, monospace';
+      ctx.textAlign = "center";
+      ctx.fillText(`⚡ ${hz.label}`, hz.x + hz.w * 0.5, hz.y + 16);
+      ctx.restore();
+    }
+
+    // Player respawn checkpoints (Phase 15)
+    for (let i = 0; i < this.checkpoints.length; i++) {
+      const cp = this.checkpoints[i];
+      ctx.save();
+      ctx.fillStyle = cp.active ? "rgba(52, 211, 153, 0.25)" : "rgba(56, 189, 248, 0.14)";
+      ctx.strokeStyle = cp.active ? "#34d399" : "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(cp.x, cp.y, cp.w, cp.h, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = cp.active ? "#6ee7b7" : "#bae6fd";
+      ctx.font = '700 9px "Cascadia Code", Consolas, monospace';
+      ctx.textAlign = "center";
+      ctx.fillText(cp.active ? "SAVED" : "CHECK", cp.x + cp.w * 0.5, cp.y + cp.h * 0.5 + 3);
+      ctx.restore();
     }
 
     // Left/right industrial steel edge pillars

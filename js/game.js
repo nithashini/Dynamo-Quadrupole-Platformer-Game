@@ -276,6 +276,28 @@ DQ.Game = class Game {
       }
       this.player.update(dt, this.input, this.level.platforms, this.level.worldBounds);
 
+      // Checkpoints & dangerous turbine hazard zones (Phase 15)
+      for (let i = 0; i < this.level.checkpoints.length; i++) {
+        const cp = this.level.checkpoints[i];
+        if (!cp.active && DQ.Physics.aabbOverlap(this.player, cp)) {
+          cp.active = true;
+          this.player.spawnX = cp.spawnX;
+          this.player.spawnY = cp.spawnY;
+        }
+      }
+      for (let i = 0; i < this.level.hazardZones.length; i++) {
+        const hz = this.level.hazardZones[i];
+        if (DQ.Physics.aabbOverlap(this.player, hz)) {
+          if (this.player.takeDamage(25)) {
+            this._syncHud();
+            if (this.player.health <= 0) {
+              this._failLevel("Hull integrity depleted by turbine arc hazards.");
+              return;
+            }
+          }
+        }
+      }
+
       this._hudSyncTimer += dt;
       if (this._hudSyncTimer >= 0.05) {
         this._hudSyncTimer = 0;
