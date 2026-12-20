@@ -176,7 +176,7 @@ DQ.LEVELS = {
   5: {
     id: 5,
     name: "Dynamo Mastery",
-    phaseLabel: "L5 · P18",
+    phaseLabel: "L5 · P20",
     theme: "dynamo",
     enableTorque: true,
     ionTarget: 10,

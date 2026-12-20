@@ -173,14 +173,18 @@ DQ.Game = class Game {
       const qs = this.quadrupole.getStatus();
       this.ui.winIons.textContent = `${qs.ionsCollected} / ${qs.ionTarget}`;
       if (this.ui.btnNextLevel) {
-        this.ui.btnNextLevel.textContent =
-          this.currentLevelId === 1
-            ? "PROCEED TO LEVEL 2"
-            : this.currentLevelId === 2
-              ? "PROCEED TO LEVEL 3"
-              : this.currentLevelId === 3
-                ? "PROCEED TO LEVEL 4"
-                : "PROCEED TO LEVEL 5";
+        if (this.currentLevelId >= 5) {
+          this.ui.btnNextLevel.textContent = "CAMPAIGN COMPLETE · MAIN MENU";
+        } else {
+          this.ui.btnNextLevel.textContent =
+            this.currentLevelId === 1
+              ? "PROCEED TO LEVEL 2"
+              : this.currentLevelId === 2
+                ? "PROCEED TO LEVEL 3"
+                : this.currentLevelId === 3
+                  ? "PROCEED TO LEVEL 4"
+                  : "PROCEED TO LEVEL 5";
+        }
       }
       this.ui.winScreen.classList.remove("hidden");
     }
