@@ -77,7 +77,9 @@ DQ.Renderer = class Renderer {
     game.environment.draw(ctx, parallaxOffsetX, game.level.data.theme || "normal");
 
     // Layer 2: Level geometry & exit landmark
-    game.level.draw(ctx, game.elapsedTime);
+    const qs = game.quadrupole ? game.quadrupole.getStatus() : null;
+    const ionProgress = qs ? qs.ionsCollected / Math.max(1, qs.ionTarget) : 0;
+    game.level.draw(ctx, game.elapsedTime, ionProgress);
 
     // Layer 2.5: Quadrupole flywheel-coil assembly, winding tube & ions (Phase 3)
     if (game.quadrupole) {

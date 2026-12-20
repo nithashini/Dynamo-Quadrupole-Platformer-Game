@@ -176,7 +176,7 @@ DQ.LEVELS = {
   5: {
     id: 5,
     name: "Dynamo Mastery",
-    phaseLabel: "L5 · P17",
+    phaseLabel: "L5 · P18",
     theme: "dynamo",
     enableTorque: true,
     ionTarget: 10,
@@ -268,7 +268,7 @@ DQ.Level = class Level {
     }
   }
 
-  draw(ctx, time) {
+  draw(ctx, time, ionProgress = 0) {
     // Exit bay door landmark
     if (this.data.exit) {
       this._drawExitBay(ctx, this.data.exit, time);
@@ -276,7 +276,7 @@ DQ.Level = class Level {
 
     // Large glowing Dynamo Core (Level 5)
     if (this.data.dynamoCore) {
-      this._drawDynamoCore(ctx, this.data.dynamoCore, time);
+      this._drawDynamoCore(ctx, this.data.dynamoCore, time, ionProgress);
     }
 
     // Platforms
@@ -341,9 +341,11 @@ DQ.Level = class Level {
     ctx.restore();
   }
 
-  _drawDynamoCore(ctx, core, time) {
+  _drawDynamoCore(ctx, core, time, ionProgress = 0) {
     ctx.save();
     ctx.translate(core.x, core.y);
+
+    const stage = ionProgress >= 0.7 ? "STAGE 3 · OVERDRIVE" : ionProgress >= 0.35 ? "STAGE 2 · RESONANCE" : "STAGE 1 · IGNITION";
 
     const pulse = 0.7 + 0.3 * Math.sin(time * 4.2);
     const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, core.r * 2.2);
@@ -390,6 +392,9 @@ DQ.Level = class Level {
     ctx.font = '800 10px "Cascadia Code", Consolas, monospace';
     ctx.textAlign = "center";
     ctx.fillText("DYNAMO CORE", 0, core.r + 24);
+    ctx.fillStyle = "#34d399";
+    ctx.font = '700 9px "Cascadia Code", Consolas, monospace';
+    ctx.fillText(stage, 0, core.r + 36);
     ctx.restore();
   }
 

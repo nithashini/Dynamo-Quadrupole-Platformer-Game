@@ -28,6 +28,6 @@ Structure: **5 playable levels × 4 development phases = 20 total phases**.
 
 ## Level 5: Dynamo Mastery
 - [x] **Phase 17 (Complete):** Final Dynamo Core Arena — Level 5 (`Dynamo Mastery`) with large glowing `DYNAMO CORE`, 3-node quadrupole network, winding tube, moving platforms, turbine arc hazards, and deep indigo-cyan atmosphere.
-- [ ] **Phase 18:** Full multi-node quadrupole network, wind surges, alternating fields & backspin hazards.
+- [x] **Phase 18 (Complete):** Complete mechanical integration — multi-stage Dynamo Core charge (`STAGE 1 · IGNITION` → `STAGE 2 · RESONANCE` → `STAGE 3 · OVERDRIVE`) uniting all magnetic, wind, torque, platform, and hazard systems.
 - [ ] **Phase 19:** Web Audio API sound effects (coils, ions, jumps, wind, impacts) and ambient hydroelectric music.
 - [ ] **Phase 20:** Final win/campaign completion screen, responsive polish, full regression pass across Levels 1–5.
