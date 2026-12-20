@@ -48,7 +48,14 @@
       telGrav: document.getElementById("tel-grav"),
       telGround: document.getElementById("tel-ground"),
       btnPlay: document.getElementById("btn-play"),
-      btnMenu: document.getElementById("btn-menu")
+      btnPause: document.getElementById("btn-pause"),
+      btnMenu: document.getElementById("btn-menu"),
+      pauseScreen: document.getElementById("pause-screen"),
+      optMusic: document.getElementById("opt-music"),
+      optSfx: document.getElementById("opt-sfx"),
+      btnResume: document.getElementById("btn-resume"),
+      btnPauseRestart: document.getElementById("btn-pause-restart"),
+      btnPauseMenu: document.getElementById("btn-pause-menu")
     };
 
     const game = new DQ.Game(canvas, ui);
@@ -103,20 +110,98 @@
     if (ui.btnLvl1) {
       ui.btnLvl1.addEventListener("click", () => {
         game.selectLevel(1);
+        if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
         refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    refreshLevelButtons();
       });
     }
     if (ui.btnLvl2) {
       ui.btnLvl2.addEventListener("click", () => {
         game.selectLevel(2);
+        if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
         refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    refreshLevelButtons();
       });
     }
     if (ui.btnLvl3) {
       ui.btnLvl3.addEventListener("click", () => {
         if (game.unlockedLevel >= 3) {
           game.selectLevel(3);
-          refreshLevelButtons();
+          if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
+        refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    refreshLevelButtons();
         }
       });
     }
@@ -124,7 +209,33 @@
       ui.btnLvl4.addEventListener("click", () => {
         if (game.unlockedLevel >= 4) {
           game.selectLevel(4);
-          refreshLevelButtons();
+          if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
+        refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    refreshLevelButtons();
         }
       });
     }
@@ -132,7 +243,33 @@
       ui.btnLvl5.addEventListener("click", () => {
         if (game.unlockedLevel >= 5) {
           game.selectLevel(5);
-          refreshLevelButtons();
+          if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
+        refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    refreshLevelButtons();
         }
       });
     }
@@ -140,19 +277,149 @@
     ui.btnNextLevel.addEventListener("click", () => {
       if (game.currentLevelId === 1) {
         game.enterPlay(2);
+        if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
         refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    refreshLevelButtons();
       } else if (game.currentLevelId === 2) {
         game.enterPlay(3);
+        if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
         refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    refreshLevelButtons();
       } else if (game.currentLevelId === 3) {
         game.enterPlay(4);
+        if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
         refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    refreshLevelButtons();
       } else if (game.currentLevelId === 4) {
         game.enterPlay(5);
+        if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
         refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    refreshLevelButtons();
       } else if (ui.nextLevelNote) {
         ui.nextLevelNote.classList.remove("hidden");
+        if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
         refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    refreshLevelButtons();
       }
     });
 
@@ -164,7 +431,59 @@
     if (ui.btnLoseMenu) {
       ui.btnLoseMenu.addEventListener("click", () => {
         game.returnToMenu();
+        if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
         refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
+      });
+    }
+
+    refreshLevelButtons();
+      });
+    }
+
+    if (ui.btnPause) {
+      ui.btnPause.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => game.togglePause());
+    }
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => game.enterPlay(game.currentLevelId));
+    }
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        game.returnToMenu();
+        refreshLevelButtons();
+      });
+    }
+    if (ui.optMusic) {
+      ui.optMusic.addEventListener("input", (e) => {
+        game.audio?.setMusicVolume(Number(e.target.value) / 100);
+      });
+    }
+    if (ui.optSfx) {
+      ui.optSfx.addEventListener("input", (e) => {
+        game.audio?.setSfxVolume(Number(e.target.value) / 100);
       });
     }
 

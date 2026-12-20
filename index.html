@@ -56,6 +56,9 @@
           <span class="hud-label">TIME</span>
           <span id="hud-timer" class="hud-value mono">00:00</span>
         </div>
+        <button id="btn-pause" class="hud-btn" type="button" title="Pause & Settings (P)">
+          PAUSE
+        </button>
         <button id="btn-menu" class="hud-btn" type="button" title="Return to Main Screen (Esc)">
           MENU
         </button>
@@ -211,6 +214,31 @@
         </div>
       </section>
 
+      <!-- Pause & Settings Overlay (Phase 19) -->
+      <section id="pause-screen" class="overlay hidden" aria-label="Game Paused">
+        <div class="title-card win-card">
+          <p class="eyebrow">SIMULATION PAUSED</p>
+          <h2 class="win-title">SYSTEM <span class="accent">SETTINGS</span></h2>
+
+          <div class="settings-box">
+            <label class="setting-row">
+              <span>Music Volume</span>
+              <input id="opt-music" type="range" min="0" max="100" value="25" />
+            </label>
+            <label class="setting-row">
+              <span>SFX Volume</span>
+              <input id="opt-sfx" type="range" min="0" max="100" value="45" />
+            </label>
+          </div>
+
+          <div class="win-actions">
+            <button id="btn-resume" class="btn-primary" type="button">RESUME</button>
+            <button id="btn-pause-restart" class="btn-secondary" type="button">RESTART</button>
+            <button id="btn-pause-menu" class="btn-secondary" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Compact Footer Hint during Gameplay -->
       <div id="gameplay-hint" class="gameplay-hint hidden">
         <span><kbd>Click</kbd> Coil ON/OFF</span>
@@ -232,6 +260,7 @@
   <script src="js/quadrupole.js"></script>
   <script src="js/wind.js"></script>
   <script src="js/torque.js"></script>
+  <script src="js/audio.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/game.js"></script>
   <script src="js/main.js"></script>

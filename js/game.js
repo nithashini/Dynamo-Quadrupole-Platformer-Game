@@ -31,6 +31,7 @@ DQ.Game = class Game {
     );
     this.torque = new DQ.TorqueSystem();
     this.torque.setEnabled(Boolean(this.level.data.enableTorque));
+    this.audio = new DQ.AudioManager();
     this.player = new DQ.Player(
       this.level.data.spawn.x,
       this.level.data.spawn.y
@@ -106,9 +107,12 @@ DQ.Game = class Game {
     this.ui.titleScreen.classList.add("hidden");
     if (this.ui.winScreen) this.ui.winScreen.classList.add("hidden");
     if (this.ui.loseScreen) this.ui.loseScreen.classList.add("hidden");
+    if (this.ui.pauseScreen) this.ui.pauseScreen.classList.add("hidden");
+    if (this.ui.pauseScreen) this.ui.pauseScreen.classList.add("hidden");
     if (this.ui.nextLevelNote) this.ui.nextLevelNote.classList.add("hidden");
     this.ui.hud.classList.remove("hidden");
     this.ui.gameplayHint.classList.remove("hidden");
+    if (this.audio) this.audio.startMusic();
     if (this.ui.tutorialBanner) {
       this.ui.tutorialBanner.classList.toggle("hidden", this.currentLevelId !== 1);
     }
@@ -124,6 +128,7 @@ DQ.Game = class Game {
     this.ui.titleScreen.classList.remove("hidden");
     if (this.ui.winScreen) this.ui.winScreen.classList.add("hidden");
     if (this.ui.loseScreen) this.ui.loseScreen.classList.add("hidden");
+    if (this.ui.pauseScreen) this.ui.pauseScreen.classList.add("hidden");
     this.ui.hud.classList.add("hidden");
     this.ui.gameplayHint.classList.add("hidden");
     if (this.ui.tutorialBanner) this.ui.tutorialBanner.classList.add("hidden");
@@ -132,6 +137,16 @@ DQ.Game = class Game {
       this.ui.telemetryPanel.classList.add("hidden");
     }
     this.renderer.resize();
+  }
+
+  togglePause() {
+    if (this.state === "playing") {
+      this.state = "paused";
+      if (this.ui.pauseScreen) this.ui.pauseScreen.classList.remove("hidden");
+    } else if (this.state === "paused") {
+      this.state = "playing";
+      if (this.ui.pauseScreen) this.ui.pauseScreen.classList.add("hidden");
+    }
   }
 
   _checkLevelGoal() {
@@ -238,7 +253,18 @@ DQ.Game = class Game {
       return;
     }
 
+    if (this.state === "paused") {
+      if (this.input.wasPressed("KeyP") || this.input.wasPressed("Escape")) {
+        this.togglePause();
+      }
+      return;
+    }
+
     if (this.state === "playing") {
+      if (this.input.wasPressed("KeyP")) {
+        this.togglePause();
+        return;
+      }
       if (this.input.wasPressed("Escape")) {
         this.returnToMenu();
         return;
@@ -263,12 +289,14 @@ DQ.Game = class Game {
 
       this.quadrupole.update(dt, this.input, (ion, seqBonus) => {
         this.score += seqBonus ? 40 : 25;
+        if (this.audio) this.audio.playIonCollect();
         this._syncHud();
         this._checkLevelGoal();
       });
       if (this.wind) {
         this.wind.update(dt, this.player, this.level.platforms, this.level.worldBounds, () => {
           this.score += 30;
+          if (this.audio) this.audio.playTokenCollect();
           this._syncHud();
           this._checkLevelGoal();
         });
@@ -291,6 +319,7 @@ DQ.Game = class Game {
         const hz = this.level.hazardZones[i];
         if (DQ.Physics.aabbOverlap(this.player, hz)) {
           if (this.player.takeDamage(25)) {
+            if (this.audio) this.audio.playDamage();
             this._syncHud();
             if (this.player.health <= 0) {
               this._failLevel("Hull integrity depleted by turbine arc hazards.");
