@@ -308,12 +308,14 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       if (n.active) anyActive = true;
 
       const strengthMult = n.strengthTier === 1 ? 0.65 : n.strengthTier === 3 ? 1.45 : 1.0;
-      const targetField = n.active ? strengthMult : 0.0;
+      const torqueWobble = this.torqueActive ? 0.75 + 0.25 * Math.sin(this.time * 16 + i) : 1.0;
+      const targetField = n.active ? strengthMult * torqueWobble : 0.0;
       n.fieldStrength += (targetField - n.fieldStrength) * Math.min(1, dt * 7);
       n.polarityFlash = Math.max(0, n.polarityFlash - dt * 2.8);
       n.wrongPolarityFlash = Math.max(0, n.wrongPolarityFlash - dt * 2.2);
 
-      const targetSpeed = n.active ? 3.2 * strengthMult * n.polarity : 0.55 * n.polarity;
+      const torqueSpin = this.torqueActive ? -2.2 : 1.0;
+      const targetSpeed = (n.active ? 3.2 * strengthMult * n.polarity : 0.55 * n.polarity) * torqueSpin;
       n.flywheelSpeed += (targetSpeed - n.flywheelSpeed) * Math.min(1, dt * 4.5);
       n.flywheelAngle += n.flywheelSpeed * dt;
     }

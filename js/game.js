@@ -29,6 +29,8 @@ DQ.Game = class Game {
       DQ.CONFIG.WORLD_WIDTH,
       DQ.CONFIG.WORLD_HEIGHT
     );
+    this.torque = new DQ.TorqueSystem();
+    this.torque.setEnabled(Boolean(this.level.data.enableTorque));
     this.player = new DQ.Player(
       this.level.data.spawn.x,
       this.level.data.spawn.y
@@ -78,6 +80,7 @@ DQ.Game = class Game {
       tubePoints: this.level.data.tubePoints,
       ionTarget: this.level.data.ionTarget
     });
+    if (this.torque) this.torque.setEnabled(Boolean(this.level.data.enableTorque));
     this.player.reset(this.level.data.spawn.x, this.level.data.spawn.y);
     this._syncHud();
   }
@@ -97,6 +100,7 @@ DQ.Game = class Game {
     this.score = 0;
     this.quadrupole.reset();
     if (this.wind) this.wind.reset();
+    if (this.torque) this.torque.reset();
     this.player.reset(this.level.data.spawn.x, this.level.data.spawn.y);
 
     this.ui.titleScreen.classList.add("hidden");
@@ -267,6 +271,9 @@ DQ.Game = class Game {
           this._checkLevelGoal();
         });
       }
+      if (this.torque) {
+        this.torque.update(dt, this.quadrupole, this.wind);
+      }
       this.player.update(dt, this.input, this.level.platforms, this.level.worldBounds);
 
       this._hudSyncTimer += dt;
@@ -325,6 +332,18 @@ DQ.Game = class Game {
         this.ui.windWarning.className = `wind-warning ${ws.sheltered ? "sheltered" : "gust"}`;
       } else {
         this.ui.windWarning.className = "wind-warning hidden";
+      }
+    }
+
+    if (this.ui.torqueWarning && this.torque && this.state === "playing") {
+      if (!this.torque.enabled || this.torque.state === "normal") {
+        this.ui.torqueWarning.className = "torque-warning hidden";
+      } else if (this.torque.state === "warning") {
+        this.ui.torqueWarning.textContent = "⚠ BACKSPIN TORQUE INCOMING";
+        this.ui.torqueWarning.className = "torque-warning warning";
+      } else {
+        this.ui.torqueWarning.textContent = "⚡ BACKSPIN TORQUE ACTIVE · FLYWHEELS REVERSED";
+        this.ui.torqueWarning.className = "torque-warning spike";
       }
     }
   }

@@ -92,6 +92,11 @@ DQ.Renderer = class Renderer {
     // Layer 3: Player engineer
     game.player.draw(ctx);
 
+    // Layer 3.5: Backspin torque border pulse (Phase 14)
+    if (game.torque) {
+      game.torque.draw(ctx, this.worldW, this.worldH);
+    }
+
     // Layer 4: Subtle cinematic edge vignette for industrial depth
     const vig = ctx.createRadialGradient(
       this.worldW * 0.5,

@@ -23,6 +23,7 @@
       titleScreen: document.getElementById("title-screen"),
       tutorialBanner: document.getElementById("tutorial-banner"),
       windWarning: document.getElementById("wind-warning"),
+      torqueWarning: document.getElementById("torque-warning"),
       winScreen: document.getElementById("win-screen"),
       winScore: document.getElementById("win-score"),
       winTime: document.getElementById("win-time"),

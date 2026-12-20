@@ -531,6 +531,35 @@ kbd {
   to { transform: translateX(-50%) scale(1.04); }
 }
 
+.torque-warning {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+  z-index: 18;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.torque-warning.warning {
+  color: #fef3c7;
+  background: rgba(180, 83, 9, 0.9);
+  border: 1px solid #f59e0b;
+}
+
+.torque-warning.spike {
+  color: #fee2e2;
+  background: rgba(185, 28, 28, 0.92);
+  border: 1px solid #f87171;
+  animation: wind-pulse 0.4s ease-in-out infinite alternate;
+}
+
 /* ---------- Phase 4 Tutorial Banner & Level Complete Screen ---------- */
 .tutorial-banner {
   position: absolute;

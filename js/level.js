@@ -121,8 +121,9 @@ DQ.LEVELS = {
   4: {
     id: 4,
     name: "Backspin Crisis",
-    phaseLabel: "L4 · P13",
+    phaseLabel: "L4 · P14",
     theme: "crisis",
+    enableTorque: true,
     ionTarget: 8,
     tokenTarget: 3,
     timeLimit: 120,
