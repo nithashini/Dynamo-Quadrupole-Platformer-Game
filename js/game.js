@@ -17,13 +17,16 @@ DQ.Game = class Game {
       DQ.CONFIG.WORLD_HEIGHT
     );
     this.level = new DQ.Level(DQ.CONFIG.CURRENT_LEVEL);
-    this.quadrupole = new DQ.QuadrupoleSystem(this.level.data.coilMountPreview);
+    this.quadrupole = new DQ.QuadrupoleSystem({
+      ...this.level.data.coilMountPreview,
+      ionTarget: this.level.data.ionTarget
+    });
     this.player = new DQ.Player(
       this.level.data.spawn.x,
       this.level.data.spawn.y
     );
 
-    this.state = "menu"; // "menu" | "playing"
+    this.state = "menu"; // "menu" | "playing" | "won"
     this.showTelemetry = true;
     this.elapsedTime = 0;
     this.runTimer = 0;
@@ -53,8 +56,11 @@ DQ.Game = class Game {
     this.player.reset(this.level.data.spawn.x, this.level.data.spawn.y);
 
     this.ui.titleScreen.classList.add("hidden");
+    if (this.ui.winScreen) this.ui.winScreen.classList.add("hidden");
+    if (this.ui.nextLevelNote) this.ui.nextLevelNote.classList.add("hidden");
     this.ui.hud.classList.remove("hidden");
     this.ui.gameplayHint.classList.remove("hidden");
+    if (this.ui.tutorialBanner) this.ui.tutorialBanner.classList.remove("hidden");
     this._updateTelemetryVisibility();
 
     this.renderer.resize();
@@ -65,12 +71,29 @@ DQ.Game = class Game {
   returnToMenu() {
     this.state = "menu";
     this.ui.titleScreen.classList.remove("hidden");
+    if (this.ui.winScreen) this.ui.winScreen.classList.add("hidden");
     this.ui.hud.classList.add("hidden");
     this.ui.gameplayHint.classList.add("hidden");
+    if (this.ui.tutorialBanner) this.ui.tutorialBanner.classList.add("hidden");
     if (this.ui.telemetryPanel) {
       this.ui.telemetryPanel.classList.add("hidden");
     }
     this.renderer.resize();
+  }
+
+  _completeLevel() {
+    this.state = "won";
+    this.score += 250; // Level completion bonus
+    this._syncHud();
+    if (this.ui.tutorialBanner) this.ui.tutorialBanner.classList.add("hidden");
+    if (this.ui.gameplayHint) this.ui.gameplayHint.classList.add("hidden");
+    if (this.ui.winScreen) {
+      this.ui.winScore.textContent = String(this.score).padStart(4, "0");
+      this.ui.winTime.textContent = this.ui.hudTimer.textContent;
+      const qs = this.quadrupole.getStatus();
+      this.ui.winIons.textContent = `${qs.ionsCollected} / ${qs.ionTarget}`;
+      this.ui.winScreen.classList.remove("hidden");
+    }
   }
 
   _updateTelemetryVisibility() {
@@ -134,8 +157,8 @@ DQ.Game = class Game {
       }
 
       if (this.input.wasPressed("KeyR")) {
-        this.player.reset(this.level.data.spawn.x, this.level.data.spawn.y);
-        this.quadrupole.reset();
+        this.enterPlay();
+        return;
       }
 
       if (this.input.wasPressed("Tab")) {
@@ -146,6 +169,10 @@ DQ.Game = class Game {
       this.runTimer += dt;
       this.quadrupole.update(dt, this.input, () => {
         this.score += 25;
+        this._syncHud();
+        if (this.quadrupole.getStatus().goalReached && this.state === "playing") {
+          this._completeLevel();
+        }
       });
       this.player.update(dt, this.input, this.level.platforms, this.level.worldBounds);
 
@@ -176,7 +203,7 @@ DQ.Game = class Game {
       this.ui.hudCoil.textContent = qs.active ? "ACTIVE" : "STANDBY";
       this.ui.hudCoil.className = `hud-value mono coil-badge ${qs.active ? (qs.polarity > 0 ? "pole-red" : "pole-blue") : "idle"}`;
       this.ui.hudPolarity.textContent = qs.polarityLabel;
-      this.ui.hudIons.textContent = String(qs.ionsCollected);
+      this.ui.hudIons.textContent = `${qs.ionsCollected}/${qs.ionTarget}`;
     }
   }
 

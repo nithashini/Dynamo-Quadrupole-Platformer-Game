@@ -43,6 +43,7 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
     this.ions = [];
     this.spawnTimer = 0;
     this.ionsCollected = 0;
+    this.ionTarget = config.ionTarget ?? 5;
     this.sparks = [];
     this.pulses = [];
   }
@@ -329,7 +330,9 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       active: this.active,
       polarity: this.polarity,
       polarityLabel: this.polarity > 0 ? "N·S / S·N" : "S·N / N·S",
-      ionsCollected: this.ionsCollected
+      ionsCollected: this.ionsCollected,
+      ionTarget: this.ionTarget,
+      goalReached: this.ionsCollected >= this.ionTarget
     };
   }
 
@@ -431,14 +434,15 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
     ctx.textAlign = "center";
     ctx.fillText("ION", start.x - 3, start.y - 31);
 
-    // Collector port (right)
+    // Destination Receiver port (right) with live charge progress ring
     const end = this.samples[this.samples.length - 1];
+    const progress = Math.min(1, this.ionsCollected / Math.max(1, this.ionTarget));
     const glowA = 0.35 + 0.25 * Math.sin(this.time * 4.5);
-    ctx.fillStyle = `rgba(52, 211, 153, ${glowA.toFixed(2)})`;
+    ctx.fillStyle = `rgba(52, 211, 153, ${(glowA + progress * 0.25).toFixed(2)})`;
     ctx.shadowColor = "#34d399";
-    ctx.shadowBlur = 16;
+    ctx.shadowBlur = 16 + progress * 14;
     ctx.beginPath();
-    ctx.arc(end.x + 2, end.y, 18, 0, Math.PI * 2);
+    ctx.arc(end.x + 2, end.y, 20, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
 
@@ -446,13 +450,33 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
     ctx.strokeStyle = "#34d399";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(end.x - 6, end.y - 26, 26, 52, 6);
+    ctx.roundRect(end.x - 6, end.y - 26, 28, 52, 6);
     ctx.fill();
     ctx.stroke();
 
+    // Radial progress ring around receiver
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.7)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(end.x + 8, end.y, 12, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (progress > 0) {
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(end.x + 8, end.y, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#e2fdf4";
+    ctx.font = '800 9px "Cascadia Code", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.fillText(`${Math.min(this.ionsCollected, this.ionTarget)}/${this.ionTarget}`, end.x + 8, end.y + 3);
+
     ctx.fillStyle = "#6ee7b7";
     ctx.font = '700 9px "Cascadia Code", Consolas, monospace';
-    ctx.fillText("COLL", end.x + 7, end.y - 31);
+    ctx.fillText("RECEIVER", end.x + 8, end.y - 32);
 
     ctx.restore();
   }

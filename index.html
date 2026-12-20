@@ -32,7 +32,7 @@
         </div>
         <div class="hud-badge">
           <span class="hud-label">IONS</span>
-          <span id="hud-ions" class="hud-value mono">0</span>
+          <span id="hud-ions" class="hud-value mono">0/5</span>
         </div>
         <div class="hud-meter" title="Integrity (full system arrives in later phases)">
           <span class="hud-label">HULL</span>
@@ -73,12 +73,12 @@
             <div class="emblem-core"></div>
           </div>
 
-          <p class="eyebrow">HYDROELECTRIC STATION 04 · PHASE 3 OF 20</p>
+          <p class="eyebrow">HYDROELECTRIC STATION 04 · PHASE 4 OF 20</p>
           <h1 class="game-title">
             DYNAMO <span class="accent">QUADRUPOLE</span>
           </h1>
           <p class="subtitle">
-            Level 1: <strong>Magnetic Awakening</strong> — Four-Pole Coil, Polarity &amp; Drifting Ions
+            Level 1: <strong>Magnetic Awakening</strong> — Complete Tutorial &amp; Ion Receiver
           </p>
 
           <div class="title-actions">
@@ -99,9 +99,9 @@
             <span class="phase-dot active"></span>
             <span class="phase-dot active"></span>
             <span class="phase-dot active"></span>
-            <span class="phase-dot"></span>
+            <span class="phase-dot active"></span>
             <span class="phase-sep"></span>
-            <span class="phase-text">BUILD 03/20 · QUADRUPOLE COIL ACTIVE</span>
+            <span class="phase-text">BUILD 04/20 · LEVEL 1 COMPLETE</span>
           </div>
         </div>
       </section>
@@ -124,13 +124,56 @@
         </div>
       </aside>
 
+      <!-- Tutorial Guidance Banner (Phase 4) -->
+      <div id="tutorial-banner" class="tutorial-banner hidden" aria-label="Tutorial Instructions">
+        <span class="tut-step"><strong>1.</strong> Click the <em>Quadrupole Coil</em> to energize</span>
+        <span class="tut-sep">•</span>
+        <span class="tut-step"><strong>2.</strong> <kbd>Right-Click</kbd> or <kbd>E</kbd> to alternate polarity</span>
+        <span class="tut-sep">•</span>
+        <span class="tut-step"><strong>3.</strong> Focus <strong>5 ions</strong> into the green <em>RECEIVER</em></span>
+      </div>
+
+      <!-- Level Completion Overlay (Phase 4) -->
+      <section id="win-screen" class="overlay hidden" aria-label="Level Complete">
+        <div class="title-card win-card">
+          <p class="eyebrow">SECTOR 01 SYNCHRONIZED · LEVEL 1 COMPLETE</p>
+          <h2 class="win-title">MAGNETIC <span class="accent">AWAKENING</span></h2>
+          <p class="subtitle">
+            All drifting ions focused through the winding conduit into the destination receiver.
+          </p>
+
+          <div class="win-stats">
+            <div class="win-stat">
+              <span class="stat-label">SCORE</span>
+              <span id="win-score" class="stat-val mono">0000</span>
+            </div>
+            <div class="win-stat">
+              <span class="stat-label">TIME</span>
+              <span id="win-time" class="stat-val mono">00:00</span>
+            </div>
+            <div class="win-stat">
+              <span class="stat-label">IONS</span>
+              <span id="win-ions" class="stat-val mono">5 / 5</span>
+            </div>
+          </div>
+
+          <div class="win-actions">
+            <button id="btn-restart" class="btn-secondary" type="button">RESTART LEVEL</button>
+            <button id="btn-next-level" class="btn-primary" type="button">PROCEED TO LEVEL 2</button>
+          </div>
+          <p id="next-level-note" class="next-level-note hidden">
+            Level 2: <strong>Wind Turbine Crossing</strong> begins in Phase 5.
+          </p>
+        </div>
+      </section>
+
       <!-- Compact Footer Hint during Gameplay -->
       <div id="gameplay-hint" class="gameplay-hint hidden">
         <span><kbd>Click</kbd> Coil ON/OFF</span>
         <span><kbd>Right-Click</kbd>/<kbd>E</kbd> Flip N/S</span>
-        <span><kbd>A</kbd><kbd>D</kbd> Move</span>
-        <span><kbd>Space</kbd> Jump</span>
-        <span class="hint-muted">Phase 3: Focus drifting ions through the winding tube</span>
+        <span><kbd>R</kbd> Restart</span>
+        <span><kbd>A</kbd><kbd>D</kbd> Move · <kbd>Space</kbd> Jump</span>
+        <span class="hint-muted">Goal: Focus 5 ions into RECEIVER</span>
       </div>
     </main>
   </div>

@@ -20,6 +20,14 @@
       hudPolarity: document.getElementById("hud-polarity"),
       hudIons: document.getElementById("hud-ions"),
       titleScreen: document.getElementById("title-screen"),
+      tutorialBanner: document.getElementById("tutorial-banner"),
+      winScreen: document.getElementById("win-screen"),
+      winScore: document.getElementById("win-score"),
+      winTime: document.getElementById("win-time"),
+      winIons: document.getElementById("win-ions"),
+      btnRestart: document.getElementById("btn-restart"),
+      btnNextLevel: document.getElementById("btn-next-level"),
+      nextLevelNote: document.getElementById("next-level-note"),
       gameplayHint: document.getElementById("gameplay-hint"),
       telemetryPanel: document.getElementById("telemetry-panel"),
       telState: document.getElementById("tel-state"),
@@ -41,6 +49,17 @@
 
     ui.btnMenu.addEventListener("click", () => {
       game.returnToMenu();
+    });
+
+    ui.btnRestart.addEventListener("click", () => {
+      game.enterPlay();
+      canvas.focus?.();
+    });
+
+    ui.btnNextLevel.addEventListener("click", () => {
+      if (ui.nextLevelNote) {
+        ui.nextLevelNote.classList.remove("hidden");
+      }
     });
 
     window.addEventListener("resize", () => {

@@ -10,7 +10,8 @@ DQ.LEVELS = {
   1: {
     id: 1,
     name: "Magnetic Awakening",
-    phaseLabel: "L1 · P3",
+    phaseLabel: "L1 · P4",
+    ionTarget: 5,
     spawn: { x: 112, y: 524 },
     exit: { x: 1122, y: 272, w: 66, h: 96 },
     // Placeholder coordinates for upcoming quadrupole flywheel-coil mount
