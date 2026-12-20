@@ -74,7 +74,7 @@ DQ.Renderer = class Renderer {
     const parallaxOffsetX = (this.worldW * 0.5 - playerCenterX) * 0.08;
 
     // Layer 1: Hydroelectric turbine hall backdrop
-    game.environment.draw(ctx, parallaxOffsetX);
+    game.environment.draw(ctx, parallaxOffsetX, game.level.data.theme || "normal");
 
     // Layer 2: Level geometry & exit landmark
     game.level.draw(ctx, game.elapsedTime);

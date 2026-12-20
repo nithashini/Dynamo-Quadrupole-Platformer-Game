@@ -80,10 +80,10 @@
             ? "L3 · Quadrupole Network"
             : "L3 · Quadrupole Network 🔒";
         } else if (lvl === 4) {
-          btn.disabled = true;
-          btn.classList.add("locked");
+          btn.disabled = game.unlockedLevel < 4;
+          btn.classList.toggle("locked", game.unlockedLevel < 4);
           btn.textContent = game.unlockedLevel >= 4
-            ? "L4 · Backspin Crisis (Phase 13)"
+            ? "L4 · Backspin Crisis"
             : "L4 · Backspin Crisis 🔒";
         } else if (unlocked || lvl <= 2) {
           btn.disabled = false;
@@ -112,6 +112,14 @@
         }
       });
     }
+    if (ui.btnLvl4) {
+      ui.btnLvl4.addEventListener("click", () => {
+        if (game.unlockedLevel >= 4) {
+          game.selectLevel(4);
+          refreshLevelButtons();
+        }
+      });
+    }
 
     ui.btnNextLevel.addEventListener("click", () => {
       if (game.currentLevelId === 1) {
@@ -119,6 +127,9 @@
         refreshLevelButtons();
       } else if (game.currentLevelId === 2) {
         game.enterPlay(3);
+        refreshLevelButtons();
+      } else if (game.currentLevelId === 3) {
+        game.enterPlay(4);
         refreshLevelButtons();
       } else if (ui.nextLevelNote) {
         ui.nextLevelNote.classList.remove("hidden");

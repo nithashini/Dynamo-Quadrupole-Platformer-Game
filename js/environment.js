@@ -69,16 +69,17 @@ DQ.Environment = class Environment {
     }
   }
 
-  draw(ctx, parallaxOffsetX = 0) {
+  draw(ctx, parallaxOffsetX = 0, theme = "normal") {
     const W = this.w;
     const H = this.h;
     const P = DQ.CONFIG.PALETTE;
+    const isCrisis = theme === "crisis";
 
     // 1. Deep dam hall backdrop gradient
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#091119");
-    bg.addColorStop(0.55, "#11212f");
-    bg.addColorStop(1, "#0b2435");
+    bg.addColorStop(0, isCrisis ? "#160a0e" : "#091119");
+    bg.addColorStop(0.55, isCrisis ? "#231219" : "#11212f");
+    bg.addColorStop(1, isCrisis ? "#111b26" : "#0b2435");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
@@ -113,11 +114,12 @@ DQ.Environment = class Environment {
     }
     ctx.restore();
 
-    // 3. Giant background hydroelectric turbine runners
+    // 3. Giant background hydroelectric turbine runners (faster & larger in crisis mode)
     ctx.save();
     ctx.translate(parallaxOffsetX * 0.32, 0);
-    this._drawTurbineRunner(ctx, 290, 445, 165, this.time * 0.48, 12);
-    this._drawTurbineRunner(ctx, 980, 445, 165, -this.time * 0.42, 12);
+    const spinMult = isCrisis ? 1.85 : 1.0;
+    this._drawTurbineRunner(ctx, 290, 445, isCrisis ? 185 : 165, this.time * 0.48 * spinMult, 12);
+    this._drawTurbineRunner(ctx, 980, 445, isCrisis ? 185 : 165, -this.time * 0.42 * spinMult, 12);
     ctx.restore();
 
     // 4. Vertical penstock pressure pipes & flange collars
@@ -135,6 +137,22 @@ DQ.Environment = class Environment {
     const lampPositions = [220, 640, 1060];
     for (let i = 0; i < lampPositions.length; i++) {
       this._drawHangingLamp(ctx, lampPositions[i], 88, 62 + (i === 1 ? 10 : 0));
+    }
+
+    // 6.5 Crisis warning beacons along overhead gantry
+    if (isCrisis) {
+      const beaconPulse = 0.35 + 0.65 * Math.abs(Math.sin(this.time * 4.5));
+      const beacons = [140, 440, 840, 1140];
+      for (let i = 0; i < beacons.length; i++) {
+        ctx.save();
+        ctx.fillStyle = `rgba(239, 68, 68, ${beaconPulse.toFixed(2)})`;
+        ctx.shadowColor = "#ef4444";
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(beacons[i], 86, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     // 7. Ambient floating motes

@@ -21,7 +21,7 @@ Structure: **5 playable levels × 4 development phases = 20 total phases**.
 - [x] **Phase 12 (Complete):** Complete Level 3 (Quadrupole Network) — 3-node magnetic network, `CP1`/`CP2` ion routing, `8` ion + `3` token objective, `110s` timer, win/lose screens, and Level 4 unlock saved to `localStorage`.
 
 ## Level 4: Backspin Crisis
-- [ ] **Phase 13:** Level 4 high-pressure dynamo shaft layout & visual hazard language.
+- [x] **Phase 13 (Complete):** Backspin Crisis environment — Level 4 crimson/amber emergency chamber, larger high-speed flywheels, pulsing warning beacons, deep water pits, and moving horizontal/vertical industrial platforms.
 - [ ] **Phase 14:** Backspin torque spikes, oscillating hazards & health/damage/invulnerability system.
 - [ ] **Phase 15:** High-risk wind + alternating quadrupole + moving hazard puzzle sequences.
 - [ ] **Phase 16:** Lose screen, instant retry loop, knockback/recovery polish & Level 4 tuning.

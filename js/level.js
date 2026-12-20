@@ -116,14 +116,98 @@ DQ.LEVELS = {
       { x: 64, y: 352, w: 180, h: 24, style: "steel", solid: true },
       { x: 1010, y: 368, w: 234, h: 28, style: "steel", solid: true, hazardTrim: true }
     ]
+  },
+
+  4: {
+    id: 4,
+    name: "Backspin Crisis",
+    phaseLabel: "L4 · P13",
+    theme: "crisis",
+    ionTarget: 8,
+    tokenTarget: 3,
+    timeLimit: 120,
+    spawn: { x: 76, y: 524 },
+    exit: { x: 1122, y: 272, w: 66, h: 96 },
+    coilNodes: [
+      { id: "A", label: "NODE A", x: 450, y: 235, radius: 66 },
+      { id: "B", label: "NODE B", x: 830, y: 235, radius: 66 }
+    ],
+    tubePoints: [
+      { x: 260, y: 250 },
+      { x: 355, y: 215 },
+      { x: 450, y: 235 },
+      { x: 640, y: 285 },
+      { x: 830, y: 235 },
+      { x: 930, y: 215 },
+      { x: 1020, y: 270 }
+    ],
+    platforms: [
+      // Left & right concrete piers separated by deep water pits
+      { x: 0, y: 580, w: 230, h: 140, style: "concrete", solid: true },
+      { x: 1050, y: 580, w: 230, h: 140, style: "concrete", solid: true },
+
+      // Moving horizontal shuttle catwalk over left water pit
+      { x: 310, y: 540, w: 150, h: 22, style: "catwalk", solid: true, hazardTrim: true, moving: true, moveAxis: "x", moveRange: 85, moveSpeed: 1.4 },
+
+      // Moving vertical elevator platform in center shaft
+      { x: 585, y: 470, w: 110, h: 22, style: "steel", solid: true, hazardTrim: true, moving: true, moveAxis: "y", moveRange: 75, moveSpeed: 1.6 },
+
+      // Moving horizontal shuttle catwalk over right water pit
+      { x: 820, y: 540, w: 150, h: 22, style: "catwalk", solid: true, hazardTrim: true, moving: true, moveAxis: "x", moveRange: 85, moveSpeed: -1.4 },
+
+      // High-altitude steel decks
+      { x: 190, y: 410, w: 170, h: 22, style: "steel", solid: true },
+      { x: 920, y: 410, w: 170, h: 22, style: "steel", solid: true },
+
+      // Upper-left & upper-right exit decks
+      { x: 48, y: 318, w: 150, h: 22, style: "steel", solid: true },
+      { x: 1010, y: 368, w: 234, h: 28, style: "steel", solid: true, hazardTrim: true }
+    ]
   }
 };
 
 DQ.Level = class Level {
   constructor(levelId = 1) {
     this.data = DQ.LEVELS[levelId];
-    this.platforms = this.data.platforms;
+    this.platforms = this.data.platforms.map((p) => ({
+      ...p,
+      baseX: p.x,
+      baseY: p.y,
+      dx: 0,
+      dy: 0
+    }));
+    this.time = 0;
     this.worldBounds = { ...DQ.CONFIG.WORLD_BOUNDS };
+  }
+
+  update(dt, player) {
+    this.time += dt;
+    for (let i = 0; i < this.platforms.length; i++) {
+      const p = this.platforms[i];
+      if (!p.moving) continue;
+      const prevX = p.x;
+      const prevY = p.y;
+      const offset = Math.sin(this.time * (p.moveSpeed || 1.2)) * (p.moveRange || 60);
+      if (p.moveAxis === "y") {
+        p.y = p.baseY + offset;
+      } else {
+        p.x = p.baseX + offset;
+      }
+      p.dx = p.x - prevX;
+      p.dy = p.y - prevY;
+
+      // Carry player smoothly if standing on this moving platform
+      if (
+        player &&
+        player.grounded &&
+        player.x + player.w > p.x &&
+        player.x < p.x + p.w &&
+        Math.abs(player.y + player.h - prevY) <= 4
+      ) {
+        player.x += p.dx;
+        player.y += p.dy;
+      }
+    }
   }
 
   draw(ctx, time) {

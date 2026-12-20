@@ -249,6 +249,7 @@ DQ.Game = class Game {
       }
 
       this.runTimer += dt;
+      this.level.update(dt, this.player);
       if (this.level.data.timeLimit && this.runTimer >= this.level.data.timeLimit) {
         this._failLevel("Time expired before all ions and wind tokens were secured.");
         return;
