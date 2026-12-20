@@ -11,7 +11,7 @@ Structure: **5 playable levels × 4 development phases = 20 total phases**.
 ## Level 2: Wind Turbine Crossing
 - [ ] **Phase 5:** Level 2 layout, elevated turbine bays & level selection screen foundation.
 - [x] **Phase 6 (Complete):** Wind gust physics — periodic gusts (`BREEZE` / `GALE` / `TURBINE SURGE`), pre-gust warning banner, wind streak particles, sheltered safe zones, player wind push, and lightweight wind-affected tokens.
-- [ ] **Phase 7:** Magnetic-wind interaction puzzles linking token/ion routing with coil bursts.
+- [x] **Phase 7 (Complete):** Lightweight tokens & ion challenges — ledge-falling wind tokens (`+30` pts), multi-location ion spawns, dielectric baffle obstacles near tube bends, and HUD `TOKENS` + `IONS` counters.
 - [ ] **Phase 8:** Level 2 completion flow, timer targets, progress saving (`localStorage`), and balance testing.
 
 ## Level 3: Quadrupole Network

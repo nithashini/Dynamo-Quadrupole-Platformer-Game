@@ -19,6 +19,7 @@
       hudCoil: document.getElementById("hud-coil"),
       hudPolarity: document.getElementById("hud-polarity"),
       hudIons: document.getElementById("hud-ions"),
+      hudTokens: document.getElementById("hud-tokens"),
       titleScreen: document.getElementById("title-screen"),
       tutorialBanner: document.getElementById("tutorial-banner"),
       windWarning: document.getElementById("wind-warning"),

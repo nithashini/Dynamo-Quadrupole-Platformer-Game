@@ -49,10 +49,12 @@ DQ.WindSystem = class WindSystem {
   }
 
   _spawnInitialTokens() {
+    this.tokensCollected = 0;
     this.tokens = [
-      { x: 320, y: 446, vx: 0, vy: 0, r: 10, collected: false, bob: 0.4 },
-      { x: 640, y: 576, vx: 0, vy: 0, r: 10, collected: false, bob: 1.7 },
-      { x: 910, y: 446, vx: 0, vy: 0, r: 10, collected: false, bob: 2.9 }
+      { x: 300, y: 448, spawnX: 300, spawnY: 448, vx: 0, vy: 0, w: 20, h: 20, r: 10, collected: false, bob: 0.4 },
+      { x: 630, y: 580, spawnX: 630, spawnY: 580, vx: 0, vy: 0, w: 20, h: 20, r: 10, collected: false, bob: 1.7 },
+      { x: 910, y: 448, spawnX: 910, spawnY: 448, vx: 0, vy: 0, w: 20, h: 20, r: 10, collected: false, bob: 2.9 },
+      { x: 160, y: 344, spawnX: 160, spawnY: 344, vx: 0, vy: 0, w: 20, h: 20, r: 10, collected: false, bob: 4.1 }
     ];
   }
 
@@ -121,35 +123,38 @@ DQ.WindSystem = class WindSystem {
       player.vx += this.currentForce * airFactor * dt;
     }
 
-    // 3. Update lightweight tokens affected by wind
+    // 3. Update lightweight tokens affected by wind, gravity & ledge-falling
     for (let i = 0; i < this.tokens.length; i++) {
       const tok = this.tokens[i];
       if (tok.collected) continue;
 
-      // Wind pushes lightweight tokens strongly
-      tok.vx += this.currentForce * 1.35 * dt;
-      tok.vx *= 0.96;
-      tok.x += tok.vx * dt;
+      // Strong wind pushes lightweight tokens; gentle friction on calm
+      if (Math.abs(this.currentForce) > 95) {
+        tok.vx += this.currentForce * 1.45 * dt;
+      }
+      tok.vx *= 0.965;
 
-      // Keep tokens inside playable bounds
-      if (worldBounds) {
-        if (tok.x - tok.r < worldBounds.left + 8) {
-          tok.x = worldBounds.left + 8 + tok.r;
-          tok.vx = Math.abs(tok.vx) * 0.5;
-        }
-        if (tok.x + tok.r > worldBounds.right - 8) {
-          tok.x = worldBounds.right - 8 - tok.r;
-          tok.vx = -Math.abs(tok.vx) * 0.5;
-        }
+      // Apply gravity so tokens fall off unguarded ledges
+      tok.vy = Math.min(520, tok.vy + 980 * dt);
+
+      const col = DQ.Physics.moveAndCollide(tok, solids || [], dt, worldBounds);
+      if (col.hitWorldBottom) {
+        // Token fell into the tailrace water -> respawn at its ledge
+        tok.x = tok.spawnX;
+        tok.y = tok.spawnY;
+        tok.vx = 0;
+        tok.vy = 0;
       }
 
       // Player collection check
       if (player) {
         const px = player.x + player.w * 0.5;
         const py = player.y + player.h * 0.5;
-        const bobY = tok.y + Math.sin(this.time * 3.2 + tok.bob) * 4;
-        if (Math.hypot(px - tok.x, py - bobY) <= tok.r + 22) {
+        const tx = tok.x + tok.r;
+        const ty = tok.y + tok.r;
+        if (Math.hypot(px - tx, py - ty) <= tok.r + 24) {
           tok.collected = true;
+          this.tokensCollected += 1;
           if (typeof onTokenCollected === "function") {
             onTokenCollected(tok);
           }
@@ -181,7 +186,9 @@ DQ.WindSystem = class WindSystem {
       state: this.state,
       direction: this.direction,
       strengthLevel: this.strengthLevel,
-      sheltered: player ? this.isEntitySheltered(player) : false
+      sheltered: player ? this.isEntitySheltered(player) : false,
+      tokensCollected: this.tokensCollected,
+      totalTokens: this.tokens.length
     };
   }
 
@@ -209,19 +216,20 @@ DQ.WindSystem = class WindSystem {
     for (let i = 0; i < this.tokens.length; i++) {
       const tok = this.tokens[i];
       if (tok.collected) continue;
-      const by = tok.y + Math.sin(this.time * 3.2 + tok.bob) * 4;
+      const cx = tok.x + tok.r;
+      const by = tok.y + tok.r + Math.sin(this.time * 3.2 + tok.bob) * 3;
 
       ctx.save();
       ctx.fillStyle = "rgba(245, 166, 74, 0.25)";
       ctx.beginPath();
-      ctx.arc(tok.x, by, tok.r + 5, 0, Math.PI * 2);
+      ctx.arc(cx, by, tok.r + 5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = "#f5a64a";
       ctx.strokeStyle = "#fef3c7";
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(tok.x, by, tok.r, 0, Math.PI * 2);
+      ctx.arc(cx, by, tok.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
@@ -229,7 +237,7 @@ DQ.WindSystem = class WindSystem {
       ctx.font = '800 9px "Cascadia Code", Consolas, monospace';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("W", tok.x, by + 0.5);
+      ctx.fillText("W", cx, by + 0.5);
       ctx.restore();
     }
 

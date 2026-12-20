@@ -183,7 +183,7 @@ DQ.Game = class Game {
       });
       if (this.wind) {
         this.wind.update(dt, this.player, this.level.platforms, this.level.worldBounds, () => {
-          this.score += 15;
+          this.score += 30;
           this._syncHud();
         });
       }
@@ -217,6 +217,11 @@ DQ.Game = class Game {
       this.ui.hudCoil.className = `hud-value mono coil-badge ${qs.active ? (qs.polarity > 0 ? "pole-red" : "pole-blue") : "idle"}`;
       this.ui.hudPolarity.textContent = qs.polarityLabel;
       this.ui.hudIons.textContent = `${qs.ionsCollected}/${qs.ionTarget}`;
+    }
+
+    if (this.ui.hudTokens && this.wind) {
+      const wsTok = this.wind.getStatus(this.player);
+      this.ui.hudTokens.textContent = `${wsTok.tokensCollected}/${wsTok.totalTokens}`;
     }
 
     if (this.ui.windWarning && this.wind && this.state === "playing") {
