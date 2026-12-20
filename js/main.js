@@ -18,6 +18,12 @@
       hudTimer: document.getElementById("hud-timer"),
       titleScreen: document.getElementById("title-screen"),
       gameplayHint: document.getElementById("gameplay-hint"),
+      telemetryPanel: document.getElementById("telemetry-panel"),
+      telState: document.getElementById("tel-state"),
+      telPos: document.getElementById("tel-pos"),
+      telVel: document.getElementById("tel-vel"),
+      telGrav: document.getElementById("tel-grav"),
+      telGround: document.getElementById("tel-ground"),
       btnPlay: document.getElementById("btn-play"),
       btnMenu: document.getElementById("btn-menu")
     };

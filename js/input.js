@@ -47,7 +47,8 @@ DQ.Input = class InputManager {
       "ArrowDown",
       "ArrowLeft",
       "ArrowRight",
-      "Space"
+      "Space",
+      "Tab"
     ];
     if (preventKeys.includes(code)) {
       event.preventDefault();

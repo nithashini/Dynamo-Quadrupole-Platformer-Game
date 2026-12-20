@@ -1,6 +1,6 @@
 /* ============================================================================
    Dynamo Quadrupole — Physics & Collision Helpers
-   Phase 1/20: Axis-aligned bounding box (AABB) resolution and world bounds
+   Phase 2/20: AABB resolution, gravity helper, and strict 4-wall boundary clamp
    ============================================================================ */
 
 window.DQ = window.DQ || {};
@@ -19,6 +19,60 @@ DQ.Physics = {
   },
 
   /**
+   * Applies gravity with subtle apex hang-time and heavier descending arc.
+   */
+  applyGravity(entity, dt, config) {
+    let mult = 1.0;
+    if (Math.abs(entity.vy) < config.APEX_SPEED_THRESHOLD && !entity.grounded) {
+      mult = config.APEX_GRAVITY_MULT;
+    } else if (entity.vy > 0) {
+      mult = config.FALL_GRAVITY_MULT;
+    }
+
+    entity.vy += config.GRAVITY * mult * dt;
+    if (entity.vy > config.MAX_FALL_SPEED) {
+      entity.vy = config.MAX_FALL_SPEED;
+    }
+    return config.GRAVITY * mult;
+  },
+
+  /**
+   * Strictly clamps an entity inside all 4 sides of the playable world bounds.
+   */
+  clampToBounds(entity, worldBounds) {
+    const clamped = {
+      hitLeft: false,
+      hitRight: false,
+      hitCeiling: false,
+      hitFloor: false
+    };
+    if (!worldBounds) return clamped;
+
+    if (entity.x < worldBounds.left) {
+      entity.x = worldBounds.left;
+      if (entity.vx < 0) entity.vx = 0;
+      clamped.hitLeft = true;
+    }
+    if (entity.x + entity.w > worldBounds.right) {
+      entity.x = worldBounds.right - entity.w;
+      if (entity.vx > 0) entity.vx = 0;
+      clamped.hitRight = true;
+    }
+    if (entity.y < worldBounds.top) {
+      entity.y = worldBounds.top;
+      if (entity.vy < 0) entity.vy = 0;
+      clamped.hitCeiling = true;
+    }
+    if (entity.y + entity.h > worldBounds.bottom) {
+      entity.y = worldBounds.bottom - entity.h;
+      if (entity.vy > 0) entity.vy = 0;
+      clamped.hitFloor = true;
+    }
+
+    return clamped;
+  },
+
+  /**
    * Moves an entity by its velocity and resolves solid platform collisions
    * cleanly along X then Y axes to prevent corner snagging.
    */
@@ -27,7 +81,9 @@ DQ.Physics = {
       hitLeft: false,
       hitRight: false,
       hitCeiling: false,
-      hitFloor: false
+      hitFloor: false,
+      hitWorldBottom: false,
+      landedPlatform: null
     };
 
     // --- Horizontal pass ---
@@ -48,30 +104,17 @@ DQ.Physics = {
       }
     }
 
-    // Clamp horizontally to world walls
-    if (worldBounds) {
-      if (entity.x < worldBounds.left) {
-        entity.x = worldBounds.left;
-        entity.vx = Math.max(0, entity.vx);
-        result.hitLeft = true;
-      }
-      if (entity.x + entity.w > worldBounds.right) {
-        entity.x = worldBounds.right - entity.w;
-        entity.vx = Math.min(0, entity.vx);
-        result.hitRight = true;
-      }
-    }
-
     // --- Vertical pass ---
     entity.y += entity.vy * dt;
     for (let i = 0; i < solids.length; i++) {
       const s = solids[i];
       if (!s.solid) continue;
       if (this.aabbOverlap(entity, s)) {
-        if (entity.vy > 0) {
+        if (entity.vy >= 0) {
           entity.y = s.y - entity.h;
           entity.vy = 0;
           result.hitFloor = true;
+          result.landedPlatform = s;
         } else if (entity.vy < 0) {
           entity.y = s.y + s.h;
           entity.vy = 0;
@@ -80,11 +123,14 @@ DQ.Physics = {
       }
     }
 
-    // Clamp ceiling
-    if (worldBounds && entity.y < worldBounds.top) {
-      entity.y = worldBounds.top;
-      entity.vy = Math.max(0, entity.vy);
-      result.hitCeiling = true;
+    // --- Strict 4-wall world boundary clamping ---
+    const b = this.clampToBounds(entity, worldBounds);
+    result.hitLeft = result.hitLeft || b.hitLeft;
+    result.hitRight = result.hitRight || b.hitRight;
+    result.hitCeiling = result.hitCeiling || b.hitCeiling;
+    if (b.hitFloor) {
+      result.hitFloor = true;
+      result.hitWorldBottom = true;
     }
 
     return result;

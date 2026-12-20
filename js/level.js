@@ -10,10 +10,10 @@ DQ.LEVELS = {
   1: {
     id: 1,
     name: "Magnetic Awakening",
-    phaseLabel: "L1 · P1",
-    spawn: { x: 112, y: 516 },
+    phaseLabel: "L1 · P2",
+    spawn: { x: 112, y: 524 },
     exit: { x: 1122, y: 272, w: 66, h: 96 },
-    // Placeholder coordinates for Phase 2's 4-pole quadrupole flywheel-coil mount
+    // Placeholder coordinates for upcoming quadrupole flywheel-coil mount
     coilMountPreview: { x: 640, y: 266, radius: 74 },
     platforms: [
       // Left concrete turbine base deck
@@ -46,12 +46,7 @@ DQ.Level = class Level {
   constructor(levelId = 1) {
     this.data = DQ.LEVELS[levelId];
     this.platforms = this.data.platforms;
-    this.worldBounds = {
-      left: 0,
-      right: DQ.CONFIG.WORLD_WIDTH,
-      top: 0,
-      bottom: DQ.CONFIG.WORLD_HEIGHT
-    };
+    this.worldBounds = { ...DQ.CONFIG.WORLD_BOUNDS };
   }
 
   draw(ctx, time) {
@@ -77,6 +72,19 @@ DQ.Level = class Level {
     ctx.fillStyle = "#3a546b";
     ctx.fillRect(12, 0, 2, DQ.CONFIG.WORLD_HEIGHT);
     ctx.fillRect(DQ.CONFIG.WORLD_WIDTH - 14, 0, 2, DQ.CONFIG.WORLD_HEIGHT);
+
+    // Subtle hydro-magnetic safety barrier line at bottom playable boundary
+    const barrierY = this.worldBounds.bottom;
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.32)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([12, 10]);
+    ctx.beginPath();
+    ctx.moveTo(this.worldBounds.left, barrierY);
+    ctx.lineTo(this.worldBounds.right, barrierY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
   }
 
   _drawCoilMountPreview(ctx, mount, time) {
@@ -130,7 +138,7 @@ DQ.Level = class Level {
     ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
     ctx.fillStyle = "rgba(142, 163, 183, 0.55)";
     ctx.textAlign = "center";
-    ctx.fillText("COIL BAY · PHASE 2", 0, 4);
+    ctx.fillText("COIL BAY · LOCKED", 0, 4);
 
     ctx.restore();
   }

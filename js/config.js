@@ -7,14 +7,22 @@ window.DQ = window.DQ || {};
 
 DQ.CONFIG = {
   GAME_TITLE: "Dynamo Quadrupole",
-  CURRENT_PHASE: 1,
+  CURRENT_PHASE: 2,
   TOTAL_PHASES: 20,
   CURRENT_LEVEL: 1,
-  CURRENT_LEVEL_PHASE: 1,
+  CURRENT_LEVEL_PHASE: 2,
 
   // Logical coordinate system (scaled crisply to fit any viewport)
   WORLD_WIDTH: 1280,
   WORLD_HEIGHT: 720,
+
+  // Playable interior boundary walls (keeps player inside rendered steel pillars & above tailrace)
+  WORLD_BOUNDS: {
+    left: 14,
+    right: 1266,
+    top: 12,
+    bottom: 674
+  },
 
   // Fixed timestep simulation (60 Hz)
   FIXED_DT: 1 / 60,
@@ -22,17 +30,20 @@ DQ.CONFIG = {
 
   // Player physics tuning
   PLAYER: {
-    WIDTH: 34,
-    HEIGHT: 52,
-    MOVE_SPEED: 310,
-    GROUND_ACCEL: 2400,
-    GROUND_DECEL: 2600,
-    AIR_ACCEL: 1550,
-    AIR_DECEL: 420,
+    WIDTH: 36,
+    HEIGHT: 56,
+    MOVE_SPEED: 325,
+    GROUND_ACCEL: 2600,
+    GROUND_DECEL: 2800,
+    TURN_ACCEL: 4200,
+    AIR_ACCEL: 1650,
+    AIR_DECEL: 440,
     GRAVITY: 1480,
-    FALL_GRAVITY_MULT: 1.25,
-    MAX_FALL_SPEED: 820,
-    JUMP_VELOCITY: -610,
+    APEX_GRAVITY_MULT: 0.72,
+    APEX_SPEED_THRESHOLD: 85,
+    FALL_GRAVITY_MULT: 1.28,
+    MAX_FALL_SPEED: 840,
+    JUMP_VELOCITY: -615,
     JUMP_CUT_MULT: 0.48,
     COYOTE_TIME: 0.11,
     JUMP_BUFFER_TIME: 0.12,

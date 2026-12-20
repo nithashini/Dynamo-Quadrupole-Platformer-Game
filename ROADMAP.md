@@ -4,8 +4,8 @@ Structure: **5 playable levels × 4 development phases = 20 total phases**.
 
 ## Level 1: Magnetic Awakening
 - [x] **Phase 1 (Complete):** Project structure, main game screen, player entity, keyboard movement, physics foundation, and basic hydroelectric turbine environment.
-- [ ] **Phase 2:** Four-pole flywheel-coil quadrupole magnetic system & mouse activation controls.
-- [ ] **Phase 3:** Drifting ions, winding ion conduit tubes, field-focusing physics & collector target.
+- [x] **Phase 2 (Complete):** Player movement and physics — sci-fi exosuit character, idle/walk/jump/fall animations, thruster FX, apex/fall gravity, platform collision detection, strict 4-wall boundary clamp, and live physics telemetry.
+- [ ] **Phase 3:** Next level/feature phase (awaiting user instruction).
 - [ ] **Phase 4:** Alternating magnetic field polarity, score/timer integration, win trigger, instant restart & Level 1 polish.
 
 ## Level 2: Wind Turbine Crossing

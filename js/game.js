@@ -1,6 +1,6 @@
 /* ============================================================================
    Dynamo Quadrupole — Core Game Controller
-   Phase 1/20: Fixed-timestep loop, menu/playing states, HUD synchronization
+   Phase 2/20: Fixed-timestep loop, menu/playing states, HUD & physics telemetry
    ============================================================================ */
 
 window.DQ = window.DQ || {};
@@ -23,6 +23,7 @@ DQ.Game = class Game {
     );
 
     this.state = "menu"; // "menu" | "playing"
+    this.showTelemetry = true;
     this.elapsedTime = 0;
     this.runTimer = 0;
     this.score = 0;
@@ -34,6 +35,7 @@ DQ.Game = class Game {
 
     this._loop = this._loop.bind(this);
     this._syncHud();
+    this._syncTelemetry();
   }
 
   start() {
@@ -51,9 +53,11 @@ DQ.Game = class Game {
     this.ui.titleScreen.classList.add("hidden");
     this.ui.hud.classList.remove("hidden");
     this.ui.gameplayHint.classList.remove("hidden");
+    this._updateTelemetryVisibility();
 
     this.renderer.resize();
     this._syncHud();
+    this._syncTelemetry();
   }
 
   returnToMenu() {
@@ -61,7 +65,19 @@ DQ.Game = class Game {
     this.ui.titleScreen.classList.remove("hidden");
     this.ui.hud.classList.add("hidden");
     this.ui.gameplayHint.classList.add("hidden");
+    if (this.ui.telemetryPanel) {
+      this.ui.telemetryPanel.classList.add("hidden");
+    }
     this.renderer.resize();
+  }
+
+  _updateTelemetryVisibility() {
+    if (!this.ui.telemetryPanel) return;
+    if (this.state === "playing" && this.showTelemetry) {
+      this.ui.telemetryPanel.classList.remove("hidden");
+    } else {
+      this.ui.telemetryPanel.classList.add("hidden");
+    }
   }
 
   handleResize() {
@@ -90,7 +106,7 @@ DQ.Game = class Game {
   _fixedUpdate(dt) {
     this.elapsedTime += dt;
 
-    // Keep mouse world coordinates updated for Phase 2+ coil interaction
+    // Keep mouse world coordinates updated for upcoming coil interaction
     const worldPos = this.renderer.screenToWorld(
       this.input.mouse.screenX,
       this.input.mouse.screenY
@@ -102,7 +118,7 @@ DQ.Game = class Game {
     this.environment.update(dt);
 
     if (this.state === "menu") {
-      // Allow Enter or Space on title screen to jump right in
+      // Allow Enter on title screen to jump right in
       if (this.input.wasPressed("Enter")) {
         this.enterPlay();
       }
@@ -115,13 +131,23 @@ DQ.Game = class Game {
         return;
       }
 
+      if (this.input.wasPressed("KeyR")) {
+        this.player.reset(this.level.data.spawn.x, this.level.data.spawn.y);
+      }
+
+      if (this.input.wasPressed("Tab")) {
+        this.showTelemetry = !this.showTelemetry;
+        this._updateTelemetryVisibility();
+      }
+
       this.runTimer += dt;
       this.player.update(dt, this.input, this.level.platforms, this.level.worldBounds);
 
       this._hudSyncTimer += dt;
-      if (this._hudSyncTimer >= 0.1) {
+      if (this._hudSyncTimer >= 0.05) {
         this._hudSyncTimer = 0;
         this._syncHud();
+        this._syncTelemetry();
       }
     }
   }
@@ -138,5 +164,20 @@ DQ.Game = class Game {
     const pct = Math.max(0, Math.min(100, (this.player.health / this.player.maxHealth) * 100));
     this.ui.hudHealthBar.style.width = `${pct}%`;
     this.ui.hudHealthText.textContent = String(Math.round(this.player.health));
+  }
+
+  _syncTelemetry() {
+    if (!this.ui.telemetryPanel || !this.showTelemetry) return;
+    const t = this.player.getTelemetry();
+    this.ui.telState.textContent = t.state;
+    this.ui.telState.classList.toggle("air", !t.grounded);
+    this.ui.telPos.textContent = `${t.x}, ${t.y}`;
+    this.ui.telVel.textContent = `${t.vx}, ${t.vy}`;
+    this.ui.telGrav.textContent = `${t.gravity} px/s²`;
+    this.ui.telGround.textContent = this.player.onWaterBarrier
+      ? "BARRIER"
+      : t.grounded
+        ? "GROUND"
+        : "AIR";
   }
 };
