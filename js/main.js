@@ -39,6 +39,7 @@
       btnLvl2: document.getElementById("btn-lvl-2"),
       btnLvl3: document.getElementById("btn-lvl-3"),
       btnLvl4: document.getElementById("btn-lvl-4"),
+      btnLvl5: document.getElementById("btn-lvl-5"),
       gameplayHint: document.getElementById("gameplay-hint"),
       telemetryPanel: document.getElementById("telemetry-panel"),
       telState: document.getElementById("tel-state"),
@@ -68,7 +69,7 @@
     });
 
     const refreshLevelButtons = () => {
-      const buttons = [ui.btnLvl1, ui.btnLvl2, ui.btnLvl3, ui.btnLvl4];
+      const buttons = [ui.btnLvl1, ui.btnLvl2, ui.btnLvl3, ui.btnLvl4, ui.btnLvl5];
       buttons.forEach((btn, idx) => {
         if (!btn) return;
         const lvl = idx + 1;
@@ -86,6 +87,12 @@
           btn.textContent = game.unlockedLevel >= 4
             ? "L4 · Backspin Crisis"
             : "L4 · Backspin Crisis 🔒";
+        } else if (lvl === 5) {
+          btn.disabled = true;
+          btn.classList.add("locked");
+          btn.textContent = game.unlockedLevel >= 5
+            ? "L5 · Dynamo Mastery (Phase 17)"
+            : "L5 · Dynamo Mastery 🔒";
         } else if (unlocked || lvl <= 2) {
           btn.disabled = false;
           btn.classList.remove("locked");

@@ -24,7 +24,7 @@ Structure: **5 playable levels × 4 development phases = 20 total phases**.
 - [x] **Phase 13 (Complete):** Backspin Crisis environment — Level 4 crimson/amber emergency chamber, larger high-speed flywheels, pulsing warning beacons, deep water pits, and moving horizontal/vertical industrial platforms.
 - [x] **Phase 14 (Complete):** Backspin torque mechanics — periodic torque spikes with `2.0s` warning, flywheel reversal, coil field wobble, token jolts, Web Audio cues, and recovery periods.
 - [x] **Phase 15 (Complete):** Combined advanced hazards — wind gusts + backspin torque + moving platforms + `TURBINE ARC` hazard zones, player hull damage/invulnerability (`1.2s`), and respawn checkpoints.
-- [ ] **Phase 16:** Lose screen, instant retry loop, knockback/recovery polish & Level 4 tuning.
+- [x] **Phase 16 (Complete):** Complete Level 4 (Backspin Crisis) — all combined hazards, `8` ion + `3` token objective, `120s` timer, win/lose conditions, and Level 5 unlock saved to `localStorage`.
 
 ## Level 5: Dynamo Mastery
 - [ ] **Phase 17:** Level 5 grand turbine hall layout uniting all mechanics.

@@ -163,7 +163,9 @@ DQ.Game = class Game {
             ? "PROCEED TO LEVEL 2"
             : this.currentLevelId === 2
               ? "PROCEED TO LEVEL 3"
-              : "PROCEED TO LEVEL 4";
+              : this.currentLevelId === 3
+                ? "PROCEED TO LEVEL 4"
+                : "PROCEED TO LEVEL 5";
       }
       this.ui.winScreen.classList.remove("hidden");
     }
