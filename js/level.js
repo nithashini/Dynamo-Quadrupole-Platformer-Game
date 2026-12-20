@@ -171,6 +171,54 @@ DQ.LEVELS = {
       { x: 48, y: 318, w: 150, h: 22, style: "steel", solid: true },
       { x: 1010, y: 368, w: 234, h: 28, style: "steel", solid: true, hazardTrim: true }
     ]
+  },
+
+  5: {
+    id: 5,
+    name: "Dynamo Mastery",
+    phaseLabel: "L5 · P17",
+    theme: "dynamo",
+    enableTorque: true,
+    ionTarget: 10,
+    tokenTarget: 4,
+    timeLimit: 140,
+    spawn: { x: 74, y: 524 },
+    exit: { x: 1122, y: 272, w: 66, h: 96 },
+    dynamoCore: { x: 640, y: 238, r: 42 },
+    coilNodes: [
+      { id: "A", label: "NODE A", x: 380, y: 265, radius: 62 },
+      { id: "B", label: "NODE B", x: 640, y: 170, radius: 62 },
+      { id: "C", label: "NODE C", x: 900, y: 265, radius: 62 }
+    ],
+    tubePoints: [
+      { x: 240, y: 250 },
+      { x: 315, y: 220 },
+      { x: 380, y: 265 },
+      { x: 510, y: 220 },
+      { x: 640, y: 170 },
+      { x: 770, y: 220 },
+      { x: 900, y: 265 },
+      { x: 975, y: 230 },
+      { x: 1045, y: 270 }
+    ],
+    hazardZones: [
+      { x: 230, y: 626, w: 145, h: 48, label: "TURBINE ARC" },
+      { x: 905, y: 626, w: 145, h: 48, label: "TURBINE ARC" }
+    ],
+    checkpoints: [
+      { x: 616, y: 340, w: 48, h: 52, spawnX: 622, spawnY: 326 }
+    ],
+    platforms: [
+      { x: 0, y: 580, w: 220, h: 140, style: "concrete", solid: true },
+      { x: 1060, y: 580, w: 220, h: 140, style: "concrete", solid: true },
+      { x: 295, y: 540, w: 150, h: 22, style: "catwalk", solid: true, hazardTrim: true, moving: true, moveAxis: "x", moveRange: 80, moveSpeed: 1.5 },
+      { x: 585, y: 470, w: 110, h: 22, style: "steel", solid: true, hazardTrim: true, moving: true, moveAxis: "y", moveRange: 72, moveSpeed: 1.7 },
+      { x: 835, y: 540, w: 150, h: 22, style: "catwalk", solid: true, hazardTrim: true, moving: true, moveAxis: "x", moveRange: 80, moveSpeed: -1.5 },
+      { x: 195, y: 410, w: 165, h: 22, style: "steel", solid: true },
+      { x: 920, y: 410, w: 165, h: 22, style: "steel", solid: true },
+      { x: 525, y: 392, w: 230, h: 24, style: "steel", solid: true, hazardTrim: true },
+      { x: 1010, y: 368, w: 234, h: 28, style: "steel", solid: true, hazardTrim: true }
+    ]
   }
 };
 
@@ -221,9 +269,14 @@ DQ.Level = class Level {
   }
 
   draw(ctx, time) {
-    // Exit bay door landmark (visual only in Phase 3; win condition in later phases)
+    // Exit bay door landmark
     if (this.data.exit) {
       this._drawExitBay(ctx, this.data.exit, time);
+    }
+
+    // Large glowing Dynamo Core (Level 5)
+    if (this.data.dynamoCore) {
+      this._drawDynamoCore(ctx, this.data.dynamoCore, time);
     }
 
     // Platforms
@@ -285,6 +338,58 @@ DQ.Level = class Level {
     ctx.lineTo(this.worldBounds.right, barrierY);
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  _drawDynamoCore(ctx, core, time) {
+    ctx.save();
+    ctx.translate(core.x, core.y);
+
+    const pulse = 0.7 + 0.3 * Math.sin(time * 4.2);
+    const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, core.r * 2.2);
+    aura.addColorStop(0, `rgba(56, 189, 248, ${(0.48 * pulse).toFixed(2)})`);
+    aura.addColorStop(0.5, `rgba(245, 166, 74, ${(0.22 * pulse).toFixed(2)})`);
+    aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, core.r * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating outer energy rings
+    ctx.save();
+    ctx.rotate(time * 1.4);
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath();
+    ctx.arc(0, 0, core.r + 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.rotate(-time * 2.1);
+    ctx.strokeStyle = "#f5a64a";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([8, 10]);
+    ctx.beginPath();
+    ctx.arc(0, 0, core.r + 2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Inner glowing core sphere
+    const coreGrad = ctx.createRadialGradient(-8, -8, 4, 0, 0, core.r - 6);
+    coreGrad.addColorStop(0, "#ffffff");
+    coreGrad.addColorStop(0.45, "#38bdf8");
+    coreGrad.addColorStop(1, "#0284c7");
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, core.r - 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#e0f2fe";
+    ctx.font = '800 10px "Cascadia Code", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.fillText("DYNAMO CORE", 0, core.r + 24);
     ctx.restore();
   }
 

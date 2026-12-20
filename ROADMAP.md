@@ -27,7 +27,7 @@ Structure: **5 playable levels × 4 development phases = 20 total phases**.
 - [x] **Phase 16 (Complete):** Complete Level 4 (Backspin Crisis) — all combined hazards, `8` ion + `3` token objective, `120s` timer, win/lose conditions, and Level 5 unlock saved to `localStorage`.
 
 ## Level 5: Dynamo Mastery
-- [ ] **Phase 17:** Level 5 grand turbine hall layout uniting all mechanics.
+- [x] **Phase 17 (Complete):** Final Dynamo Core Arena — Level 5 (`Dynamo Mastery`) with large glowing `DYNAMO CORE`, 3-node quadrupole network, winding tube, moving platforms, turbine arc hazards, and deep indigo-cyan atmosphere.
 - [ ] **Phase 18:** Full multi-node quadrupole network, wind surges, alternating fields & backspin hazards.
 - [ ] **Phase 19:** Web Audio API sound effects (coils, ions, jumps, wind, impacts) and ambient hydroelectric music.
 - [ ] **Phase 20:** Final win/campaign completion screen, responsive polish, full regression pass across Levels 1–5.

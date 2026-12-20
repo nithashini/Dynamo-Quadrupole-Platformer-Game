@@ -74,12 +74,13 @@ DQ.Environment = class Environment {
     const H = this.h;
     const P = DQ.CONFIG.PALETTE;
     const isCrisis = theme === "crisis";
+    const isDynamo = theme === "dynamo";
 
     // 1. Deep dam hall backdrop gradient
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, isCrisis ? "#160a0e" : "#091119");
-    bg.addColorStop(0.55, isCrisis ? "#231219" : "#11212f");
-    bg.addColorStop(1, isCrisis ? "#111b26" : "#0b2435");
+    bg.addColorStop(0, isCrisis ? "#160a0e" : isDynamo ? "#0a0e1f" : "#091119");
+    bg.addColorStop(0.55, isCrisis ? "#231219" : isDynamo ? "#131b36" : "#11212f");
+    bg.addColorStop(1, isCrisis ? "#111b26" : isDynamo ? "#0b2239" : "#0b2435");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 

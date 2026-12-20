@@ -88,10 +88,10 @@
             ? "L4 · Backspin Crisis"
             : "L4 · Backspin Crisis 🔒";
         } else if (lvl === 5) {
-          btn.disabled = true;
-          btn.classList.add("locked");
+          btn.disabled = game.unlockedLevel < 5;
+          btn.classList.toggle("locked", game.unlockedLevel < 5);
           btn.textContent = game.unlockedLevel >= 5
-            ? "L5 · Dynamo Mastery (Phase 17)"
+            ? "L5 · Dynamo Mastery"
             : "L5 · Dynamo Mastery 🔒";
         } else if (unlocked || lvl <= 2) {
           btn.disabled = false;
@@ -128,6 +128,14 @@
         }
       });
     }
+    if (ui.btnLvl5) {
+      ui.btnLvl5.addEventListener("click", () => {
+        if (game.unlockedLevel >= 5) {
+          game.selectLevel(5);
+          refreshLevelButtons();
+        }
+      });
+    }
 
     ui.btnNextLevel.addEventListener("click", () => {
       if (game.currentLevelId === 1) {
@@ -138,6 +146,9 @@
         refreshLevelButtons();
       } else if (game.currentLevelId === 3) {
         game.enterPlay(4);
+        refreshLevelButtons();
+      } else if (game.currentLevelId === 4) {
+        game.enterPlay(5);
         refreshLevelButtons();
       } else if (ui.nextLevelNote) {
         ui.nextLevelNote.classList.remove("hidden");
