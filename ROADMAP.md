@@ -16,7 +16,7 @@ Structure: **5 playable levels × 4 development phases = 20 total phases**.
 
 ## Level 3: Quadrupole Network
 - [x] **Phase 9 (Complete):** Multiple magnetic nodes — 3-node Quadrupole Network (`NODE A`, `NODE B`, `NODE C`) in Level 3 with independent mouse activation/polarity, inter-node ion focusing, interconnected platforms, and HUD active-node counter.
-- [ ] **Phase 10:** Linked magnetic nodes with independent mouse targeting and field-line coupling.
+- [x] **Phase 10 (Complete):** Advanced alternating magnetic fields — independent node polarity & strength tiers (`LOW`/`MED`/`HIGH` via `F`), polarity mismatch warning feedback, directional field flow, and soft ion containment corridor.
 - [ ] **Phase 11:** Multi-branch winding tubes and synchronized ion relay routing.
 - [ ] **Phase 12:** Level 3 alternating phase cascades, HUD node indicators, and win/loss verification.
 

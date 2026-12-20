@@ -7,10 +7,10 @@ window.DQ = window.DQ || {};
 
 DQ.CONFIG = {
   GAME_TITLE: "Dynamo Quadrupole",
-  CURRENT_PHASE: 9,
+  CURRENT_PHASE: 10,
   TOTAL_PHASES: 20,
   CURRENT_LEVEL: 1,
-  CURRENT_LEVEL_PHASE: 9,
+  CURRENT_LEVEL_PHASE: 10,
 
   // Logical coordinate system (scaled crisply to fit any viewport)
   WORLD_WIDTH: 1280,

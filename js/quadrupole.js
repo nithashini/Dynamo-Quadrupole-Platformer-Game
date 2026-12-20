@@ -32,8 +32,10 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       latched: false,
       hovered: false,
       polarity: 1,
+      strengthTier: 2, // 1=LOW (0.65x), 2=MED (1.0x), 3=HIGH (1.45x)
       fieldStrength: 0,
       polarityFlash: 0,
+      wrongPolarityFlash: 0,
       flywheelAngle: 0,
       flywheelSpeed: 0.55
     }));
@@ -81,8 +83,10 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       n.latched = false;
       n.hovered = false;
       n.polarity = 1;
+      n.strengthTier = 2;
       n.fieldStrength = 0;
       n.polarityFlash = 0;
+      n.wrongPolarityFlash = 0;
       n.flywheelAngle = 0;
       n.flywheelSpeed = 0.55;
     }
@@ -158,6 +162,19 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       ty: ty / len,
       dist: Math.sqrt(bestDistSq)
     };
+  }
+
+  cycleStrength(node = this.nodes[0]) {
+    node.strengthTier = (node.strengthTier % 3) + 1;
+    this.pulses.push({
+      x: node.x,
+      y: node.y,
+      r: 18,
+      maxR: node.radius + 45 + node.strengthTier * 14,
+      life: 0.36,
+      maxLife: 0.36,
+      color: "245, 166, 74"
+    });
   }
 
   togglePolarity(node = this.nodes[0]) {
@@ -265,17 +282,29 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       }
     }
 
+    if (input.wasPressed("KeyF")) {
+      if (hoveredNode) {
+        this.cycleStrength(hoveredNode);
+      } else {
+        for (let i = 0; i < this.nodes.length; i++) {
+          this.cycleStrength(this.nodes[i]);
+        }
+      }
+    }
+
     let anyActive = false;
     for (let i = 0; i < this.nodes.length; i++) {
       const n = this.nodes[i];
       n.active = n.latched || (n.hovered && input.mouse.down);
       if (n.active) anyActive = true;
 
-      const targetField = n.active ? 1.0 : 0.0;
+      const strengthMult = n.strengthTier === 1 ? 0.65 : n.strengthTier === 3 ? 1.45 : 1.0;
+      const targetField = n.active ? strengthMult : 0.0;
       n.fieldStrength += (targetField - n.fieldStrength) * Math.min(1, dt * 7);
       n.polarityFlash = Math.max(0, n.polarityFlash - dt * 2.8);
+      n.wrongPolarityFlash = Math.max(0, n.wrongPolarityFlash - dt * 2.2);
 
-      const targetSpeed = n.active ? 3.2 * n.polarity : 0.55 * n.polarity;
+      const targetSpeed = n.active ? 3.2 * strengthMult * n.polarity : 0.55 * n.polarity;
       n.flywheelSpeed += (targetSpeed - n.flywheelSpeed) * Math.min(1, dt * 4.5);
       n.flywheelAngle += n.flywheelSpeed * dt;
     }
@@ -309,11 +338,15 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
         // Focusing force pulls ions toward the winding tube centerline
         const fx = nearest.x - ion.x;
         const fy = nearest.y - ion.y;
-        const matchBonus = ion.charge * node.polarity > 0 ? 1.25 : 0.85;
+        const polarityMatch = ion.charge * node.polarity > 0;
+        if (!polarityMatch && nodeDist < node.radius + 20) {
+          node.wrongPolarityFlash = Math.min(1, node.wrongPolarityFlash + dt * 3.5);
+        }
+        const matchBonus = polarityMatch ? 1.3 : 0.68;
         const focusGain = 8.4 * node.fieldStrength * matchBonus;
 
-        ion.vx += (fx * focusGain + nearest.tx * 92 * node.fieldStrength) * dt;
-        ion.vy += (fy * focusGain + nearest.ty * 92 * node.fieldStrength) * dt;
+        ion.vx += (fx * focusGain + nearest.tx * 92 * node.fieldStrength * (polarityMatch ? 1 : 0.45)) * dt;
+        ion.vy += (fy * focusGain + nearest.ty * 92 * node.fieldStrength * (polarityMatch ? 1 : 0.45)) * dt;
 
         // Subtle quadrupole swirl around nearest active node hub
         const rx = ion.x - node.x;
@@ -327,11 +360,17 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
         ion.vx *= 0.965;
         ion.vy *= 0.965;
       } else {
-        // Dormant node sector: ions drift gently and wander outward slightly
+        // Dormant node sector: ions drift gently
         ion.vx += (28 - ion.vx) * dt * 0.5;
         ion.vy += Math.sin(this.time * 2.2 + i) * 24 * dt;
         ion.vx *= 0.992;
         ion.vy *= 0.992;
+      }
+
+      // Soft magnetic containment corridor prevents uncontrolled ion drift
+      if (nearest.dist > 58) {
+        ion.vx += ((nearest.x - ion.x) / nearest.dist) * 140 * dt;
+        ion.vy += ((nearest.y - ion.y) / nearest.dist) * 140 * dt;
       }
 
       // Clamp ion speed
@@ -751,15 +790,23 @@ DQ.QuadrupoleSystem = class QuadrupoleSystem {
       ctx.fillText(pole.isNorth ? "N" : "S", px, py + 0.5);
     }
 
-    // Node label & active/inactive indicator
+    // Node label, strength tier & active/inactive indicator
+    const tierLabel = node.strengthTier === 1 ? "LOW" : node.strengthTier === 3 ? "HIGH" : "MED";
     ctx.fillStyle = node.active ? "#34d399" : "rgba(186, 214, 232, 0.72)";
     ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
     ctx.textAlign = "center";
     ctx.fillText(
-      `${node.label} · ${node.active ? "ON" : "OFF"}`,
+      `${node.label} · ${node.active ? "ON" : "OFF"} · ${tierLabel}`,
       0,
       node.radius + 32
     );
+
+    // Wrong polarity mismatch warning
+    if (node.wrongPolarityFlash > 0.15) {
+      ctx.fillStyle = `rgba(251, 191, 36, ${Math.min(1, node.wrongPolarityFlash).toFixed(2)})`;
+      ctx.font = '800 10px "Cascadia Code", Consolas, monospace';
+      ctx.fillText("⚠ POLARITY MISMATCH", 0, -node.radius - 26);
+    }
 
     ctx.restore();
   }
