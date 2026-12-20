@@ -1,0 +1,450 @@
+/* ============================================================================
+   Dynamo Quadrupole — Industrial Hydroelectric Theme
+   Phase 1/20: Responsive shell, title screen, HUD bar, and canvas framing
+   ============================================================================ */
+
+:root {
+  --bg-deep: #0b1117;
+  --bg-panel: rgba(14, 22, 30, 0.88);
+  --steel-border: #2c3e50;
+  --steel-highlight: #48627a;
+  --copper: #d9822b;
+  --copper-bright: #f5a64a;
+  --cyan: #38bdf8;
+  --cyan-glow: rgba(56, 189, 248, 0.35);
+  --emerald: #34d399;
+  --text-main: #e6eef5;
+  --text-muted: #8ea3b7;
+  --font-ui: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #162433 0%, #0b1117 65%, #070b10 100%);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- HUD Bar ---------- */
+.hud {
+  height: 54px;
+  min-height: 54px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: linear-gradient(180deg, rgba(16, 26, 36, 0.96), rgba(10, 16, 23, 0.94));
+  border-bottom: 1px solid var(--steel-border);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  z-index: 20;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud-badge {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 11px;
+  background: rgba(25, 38, 52, 0.72);
+  border: 1px solid rgba(72, 98, 122, 0.45);
+  border-radius: 6px;
+}
+
+.hud-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.hud-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: 0.03em;
+}
+
+.hud-meter {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 12px;
+  background: rgba(25, 38, 52, 0.72);
+  border: 1px solid rgba(72, 98, 122, 0.45);
+  border-radius: 6px;
+}
+
+.meter-track {
+  width: 112px;
+  height: 9px;
+  background: #0a1219;
+  border: 1px solid #2b3f52;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter-fill.health {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #38bdf8);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+  transition: width 0.2s ease;
+}
+
+.hud-btn {
+  padding: 6px 13px;
+  background: rgba(217, 130, 43, 0.16);
+  color: var(--copper-bright);
+  border: 1px solid rgba(217, 130, 43, 0.55);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(217, 130, 43, 0.28);
+  border-color: var(--copper-bright);
+}
+
+.hud-btn:active {
+  transform: translateY(1px);
+}
+
+/* ---------- Main Canvas Stage ---------- */
+#stage {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Title Screen Overlay ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(12, 22, 32, 0.35), rgba(6, 10, 15, 0.82) 72%);
+  backdrop-filter: blur(4px);
+  z-index: 30;
+}
+
+.title-card {
+  width: 100%;
+  max-width: 600px;
+  padding: 40px 36px 32px;
+  text-align: center;
+  background: linear-gradient(165deg, rgba(16, 26, 37, 0.92), rgba(10, 16, 24, 0.96));
+  border: 1px solid rgba(72, 98, 122, 0.65);
+  border-radius: 16px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.title-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--copper), var(--cyan), transparent);
+}
+
+/* Quadrupole emblem */
+.title-emblem {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 20px;
+  position: relative;
+  border-radius: 50%;
+  border: 2px solid rgba(72, 98, 122, 0.7);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.14), rgba(10, 16, 24, 0.9));
+  animation: emblem-spin 18s linear infinite;
+}
+
+.emblem-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #e0f2fe, #38bdf8 60%, #0284c7);
+  box-shadow: 0 0 18px var(--cyan-glow);
+}
+
+.pole {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: #0b1117;
+}
+
+.pole-n,
+.pole-e {
+  background: #f87171;
+  box-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+}
+
+.pole-s,
+.pole-w {
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+}
+
+.pole-n { top: -8px; left: 50%; transform: translateX(-50%); }
+.pole-s { bottom: -8px; left: 50%; transform: translateX(-50%); }
+.pole-e { right: -8px; top: 50%; transform: translateY(-50%); }
+.pole-w { left: -8px; top: 50%; transform: translateY(-50%); }
+
+@keyframes emblem-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--copper-bright);
+  margin-bottom: 10px;
+}
+
+.game-title {
+  font-size: clamp(28px, 4.6vw, 44px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  color: var(--text-main);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.game-title .accent {
+  color: var(--cyan);
+  text-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+}
+
+.subtitle {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.subtitle strong {
+  color: var(--text-main);
+}
+
+.title-actions {
+  margin-top: 28px;
+}
+
+.btn-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 34px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #071018;
+  background: linear-gradient(135deg, #38bdf8, #22d3ee 55%, #f5a64a);
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(56, 189, 248, 0.32);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 34px rgba(56, 189, 248, 0.45);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.controls-strip {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ctrl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-main);
+  background: #172330;
+  border: 1px solid #3c546c;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.phase-indicator {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(72, 98, 122, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.phase-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #1e2d3b;
+  border: 1px solid #48627a;
+}
+
+.phase-dot.active {
+  background: var(--cyan);
+  border-color: #bae6fd;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+}
+
+.phase-sep {
+  width: 10px;
+}
+
+.phase-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  color: var(--text-muted);
+}
+
+/* ---------- Gameplay Bottom Hint ---------- */
+.gameplay-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(10, 16, 24, 0.72);
+  border: 1px solid rgba(72, 98, 122, 0.4);
+  font-size: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+  z-index: 15;
+  white-space: nowrap;
+}
+
+.hint-muted {
+  color: var(--copper-bright);
+  font-weight: 600;
+}
+
+/* ---------- Responsive Tweaks ---------- */
+@media (max-width: 780px) {
+  .hud {
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .hud-center {
+    display: none;
+  }
+  .hud-badge {
+    padding: 5px 8px;
+  }
+  .gameplay-hint {
+    font-size: 10px;
+    gap: 10px;
+    max-width: 94vw;
+    overflow: hidden;
+  }
+  .hint-muted {
+    display: none;
+  }
+  .title-card {
+    padding: 30px 22px 24px;
+  }
+}

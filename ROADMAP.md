@@ -1,0 +1,33 @@
+# Dynamo Quadrupole — 20-Phase Development Roadmap
+
+Structure: **5 playable levels × 4 development phases = 20 total phases**.
+
+## Level 1: Magnetic Awakening
+- [x] **Phase 1 (Complete):** Project structure, main game screen, player entity, keyboard movement, physics foundation, and basic hydroelectric turbine environment.
+- [ ] **Phase 2:** Four-pole flywheel-coil quadrupole magnetic system & mouse activation controls.
+- [ ] **Phase 3:** Drifting ions, winding ion conduit tubes, field-focusing physics & collector target.
+- [ ] **Phase 4:** Alternating magnetic field polarity, score/timer integration, win trigger, instant restart & Level 1 polish.
+
+## Level 2: Wind Turbine Crossing
+- [ ] **Phase 5:** Level 2 layout, elevated turbine bays & level selection screen foundation.
+- [ ] **Phase 6:** Wind gust zones and lightweight floating tokens pushed by airflow.
+- [ ] **Phase 7:** Magnetic-wind interaction puzzles linking token/ion routing with coil bursts.
+- [ ] **Phase 8:** Level 2 completion flow, timer targets, progress saving (`localStorage`), and balance testing.
+
+## Level 3: Quadrupole Network
+- [ ] **Phase 9:** Level 3 chamber layout and multi-node quadrupole architecture.
+- [ ] **Phase 10:** Linked magnetic nodes with independent mouse targeting and field-line coupling.
+- [ ] **Phase 11:** Multi-branch winding tubes and synchronized ion relay routing.
+- [ ] **Phase 12:** Level 3 alternating phase cascades, HUD node indicators, and win/loss verification.
+
+## Level 4: Backspin Crisis
+- [ ] **Phase 13:** Level 4 high-pressure dynamo shaft layout & visual hazard language.
+- [ ] **Phase 14:** Backspin torque spikes, oscillating hazards & health/damage/invulnerability system.
+- [ ] **Phase 15:** High-risk wind + alternating quadrupole + moving hazard puzzle sequences.
+- [ ] **Phase 16:** Lose screen, instant retry loop, knockback/recovery polish & Level 4 tuning.
+
+## Level 5: Dynamo Mastery
+- [ ] **Phase 17:** Level 5 grand turbine hall layout uniting all mechanics.
+- [ ] **Phase 18:** Full multi-node quadrupole network, wind surges, alternating fields & backspin hazards.
+- [ ] **Phase 19:** Web Audio API sound effects (coils, ions, jumps, wind, impacts) and ambient hydroelectric music.
+- [ ] **Phase 20:** Final win/campaign completion screen, responsive polish, full regression pass across Levels 1–5.

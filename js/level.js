@@ -1,0 +1,320 @@
+/* ============================================================================
+   Dynamo Quadrupole — Level Data & Platform Renderer
+   Phase 1/20: Level 1 ("Magnetic Awakening") foundation layout
+   Future phases will add magnetic coils, ion tubes, wind gusts, hazards & 5 levels
+   ============================================================================ */
+
+window.DQ = window.DQ || {};
+
+DQ.LEVELS = {
+  1: {
+    id: 1,
+    name: "Magnetic Awakening",
+    phaseLabel: "L1 · P1",
+    spawn: { x: 112, y: 516 },
+    exit: { x: 1122, y: 272, w: 66, h: 96 },
+    // Placeholder coordinates for Phase 2's 4-pole quadrupole flywheel-coil mount
+    coilMountPreview: { x: 640, y: 266, radius: 74 },
+    platforms: [
+      // Left concrete turbine base deck
+      { x: 0, y: 580, w: 410, h: 140, style: "concrete", solid: true },
+      // Right concrete turbine base deck
+      { x: 870, y: 580, w: 410, h: 140, style: "concrete", solid: true },
+
+      // Center lower bridge catwalk spanning over the tailrace water
+      { x: 470, y: 604, w: 340, h: 26, style: "catwalk", solid: true, hazardTrim: true },
+
+      // Left ascending steel catwalk step
+      { x: 250, y: 472, w: 190, h: 24, style: "catwalk", solid: true },
+
+      // Mid-center observation platform (directly beneath the future quadrupole coil)
+      { x: 515, y: 420, w: 250, h: 26, style: "steel", solid: true, hazardTrim: true },
+
+      // Right mid catwalk
+      { x: 830, y: 472, w: 200, h: 24, style: "catwalk", solid: true },
+
+      // Upper-left maintenance balcony
+      { x: 64, y: 368, w: 210, h: 24, style: "steel", solid: true },
+
+      // Upper-right turbine exit deck
+      { x: 994, y: 368, w: 250, h: 28, style: "steel", solid: true, hazardTrim: true }
+    ]
+  }
+};
+
+DQ.Level = class Level {
+  constructor(levelId = 1) {
+    this.data = DQ.LEVELS[levelId];
+    this.platforms = this.data.platforms;
+    this.worldBounds = {
+      left: 0,
+      right: DQ.CONFIG.WORLD_WIDTH,
+      top: 0,
+      bottom: DQ.CONFIG.WORLD_HEIGHT
+    };
+  }
+
+  draw(ctx, time) {
+    // Inactive quadrupole structural frame preview (signals where Phase 2 goes)
+    if (this.data.coilMountPreview) {
+      this._drawCoilMountPreview(ctx, this.data.coilMountPreview, time);
+    }
+
+    // Exit bay door landmark (visual only in Phase 1; win condition in later phases)
+    if (this.data.exit) {
+      this._drawExitBay(ctx, this.data.exit, time);
+    }
+
+    // Platforms
+    for (let i = 0; i < this.platforms.length; i++) {
+      this._drawPlatform(ctx, this.platforms[i]);
+    }
+
+    // Left/right industrial steel edge pillars
+    ctx.fillStyle = "#182430";
+    ctx.fillRect(0, 0, 14, DQ.CONFIG.WORLD_HEIGHT);
+    ctx.fillRect(DQ.CONFIG.WORLD_WIDTH - 14, 0, 14, DQ.CONFIG.WORLD_HEIGHT);
+    ctx.fillStyle = "#3a546b";
+    ctx.fillRect(12, 0, 2, DQ.CONFIG.WORLD_HEIGHT);
+    ctx.fillRect(DQ.CONFIG.WORLD_WIDTH - 14, 0, 2, DQ.CONFIG.WORLD_HEIGHT);
+  }
+
+  _drawCoilMountPreview(ctx, mount, time) {
+    const { x, y, radius } = mount;
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Subtle mounting bracket struts going up to the gantry truss
+    ctx.strokeStyle = "rgba(72, 98, 122, 0.45)";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(-42, -radius + 14);
+    ctx.lineTo(-42, -200);
+    ctx.moveTo(42, -radius + 14);
+    ctx.lineTo(42, -200);
+    ctx.stroke();
+
+    // Dashed dormant mounting ring
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Four unpowered pole sockets (N/S/E/W)
+    const dirs = [
+      { dx: 0, dy: -radius },
+      { dx: 0, dy: radius },
+      { dx: radius, dy: 0 },
+      { dx: -radius, dy: 0 }
+    ];
+    for (let i = 0; i < dirs.length; i++) {
+      ctx.fillStyle = "#162330";
+      ctx.strokeStyle = "#48657e";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(dirs[i].dx, dirs[i].dy, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Center dormant hub indicator
+    const blink = 0.22 + 0.14 * Math.sin(time * 2.2);
+    ctx.fillStyle = `rgba(217, 130, 43, ${blink.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
+    ctx.fillStyle = "rgba(142, 163, 183, 0.55)";
+    ctx.textAlign = "center";
+    ctx.fillText("COIL BAY · PHASE 2", 0, 4);
+
+    ctx.restore();
+  }
+
+  _drawExitBay(ctx, exit, time) {
+    ctx.save();
+    // Arch frame
+    ctx.fillStyle = "#1b2a38";
+    ctx.strokeStyle = "#4a6782";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(exit.x - 10, exit.y - 10, exit.w + 20, exit.h + 10, [10, 10, 0, 0]);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner recessed door glow (standby amber/cyan)
+    const pulse = 0.18 + 0.1 * Math.sin(time * 2.6);
+    const doorGrad = ctx.createLinearGradient(0, exit.y, 0, exit.y + exit.h);
+    doorGrad.addColorStop(0, `rgba(56, 189, 248, ${(pulse + 0.12).toFixed(3)})`);
+    doorGrad.addColorStop(1, "rgba(12, 32, 48, 0.85)");
+    ctx.fillStyle = doorGrad;
+    ctx.fillRect(exit.x, exit.y, exit.w, exit.h);
+
+    // Subtle shutter lines
+    ctx.strokeStyle = "rgba(148, 184, 212, 0.18)";
+    ctx.lineWidth = 1;
+    for (let y = exit.y + 14; y < exit.y + exit.h; y += 14) {
+      ctx.beginPath();
+      ctx.moveTo(exit.x + 2, y);
+      ctx.lineTo(exit.x + exit.w - 2, y);
+      ctx.stroke();
+    }
+
+    // Header label plaque
+    ctx.fillStyle = "#0e1720";
+    ctx.strokeStyle = "#d9822b";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(exit.x - 4, exit.y - 28, exit.w + 8, 18);
+    ctx.strokeRect(exit.x - 4, exit.y - 28, exit.w + 8, 18);
+    ctx.fillStyle = "#f5a64a";
+    ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.fillText("OUTLET", exit.x + exit.w * 0.5, exit.y - 16);
+
+    ctx.restore();
+  }
+
+  _drawPlatform(ctx, p) {
+    ctx.save();
+
+    if (p.style === "concrete") {
+      // Main concrete deck mass
+      const grad = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
+      grad.addColorStop(0, "#334759");
+      grad.addColorStop(0.18, "#243342");
+      grad.addColorStop(1, "#131d27");
+      ctx.fillStyle = grad;
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+
+      // Subtle concrete expansion joints
+      ctx.strokeStyle = "rgba(10, 16, 22, 0.45)";
+      ctx.lineWidth = 2;
+      for (let jx = p.x + 82; jx < p.x + p.w - 20; jx += 82) {
+        ctx.beginPath();
+        ctx.moveTo(jx, p.y + 12);
+        ctx.lineTo(jx, p.y + p.h);
+        ctx.stroke();
+      }
+
+      // Steel top lip & hazard cap
+      ctx.fillStyle = "#52708a";
+      ctx.fillRect(p.x, p.y, p.w, 6);
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(p.x, p.y + 6, p.w, 4);
+      this._drawHazardStripes(ctx, p.x, p.y + 6, p.w, 4);
+
+      // Brass/copper edge trim bevel
+      ctx.fillStyle = "#182430";
+      ctx.fillRect(p.x, p.y + 10, p.w, 3);
+    } else if (p.style === "catwalk") {
+      // Steel grating beam
+      const grad = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
+      grad.addColorStop(0, "#4e6b85");
+      grad.addColorStop(0.35, "#2b3f52");
+      grad.addColorStop(1, "#182532");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(p.x, p.y, p.w, p.h, 3);
+      ctx.fill();
+
+      // Diagonal truss webbing inside catwalk
+      ctx.strokeStyle = "rgba(15, 24, 33, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let tx = p.x + 10; tx < p.x + p.w - 18; tx += 22) {
+        ctx.moveTo(tx, p.y + 6);
+        ctx.lineTo(tx + 11, p.y + p.h - 4);
+        ctx.lineTo(tx + 22, p.y + 6);
+      }
+      ctx.stroke();
+
+      // Top highlight strip
+      ctx.fillStyle = "#7a9cb8";
+      ctx.fillRect(p.x + 2, p.y, p.w - 4, 3);
+
+      // Optional hazard edge trim
+      if (p.hazardTrim) {
+        this._drawHazardStripes(ctx, p.x + 4, p.y + p.h - 5, p.w - 8, 4);
+      }
+
+      // Corner rivets
+      this._drawRivets(ctx, p.x + 8, p.y + p.h * 0.5, p.x + p.w - 8, p.y + p.h * 0.5);
+    } else {
+      // Heavy steel deck platform
+      const grad = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
+      grad.addColorStop(0, "#456078");
+      grad.addColorStop(0.28, "#293d4f");
+      grad.addColorStop(1, "#15202b");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(p.x, p.y, p.w, p.h, 4);
+      ctx.fill();
+
+      // Border stroke
+      ctx.strokeStyle = "#5b7a96";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Top copper-trimmed rail strip
+      ctx.fillStyle = "#87a9c4";
+      ctx.fillRect(p.x + 2, p.y + 1, p.w - 4, 3);
+
+      if (p.hazardTrim) {
+        this._drawHazardStripes(ctx, p.x + 6, p.y + p.h - 6, p.w - 12, 4);
+      } else {
+        ctx.fillStyle = "rgba(217, 130, 43, 0.5)";
+        ctx.fillRect(p.x + 6, p.y + p.h - 5, p.w - 12, 3);
+      }
+
+      // Repeating steel plate rivets
+      for (let rx = p.x + 14; rx < p.x + p.w - 10; rx += 56) {
+        this._drawRivet(ctx, rx, p.y + p.h * 0.5);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  _drawHazardStripes(ctx, x, y, w, h) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    ctx.fillStyle = "#eab308";
+    ctx.fillRect(x, y, w, h);
+
+    ctx.fillStyle = "#16202a";
+    for (let sx = x - h; sx < x + w + h; sx += 16) {
+      ctx.beginPath();
+      ctx.moveTo(sx, y + h);
+      ctx.lineTo(sx + 6, y);
+      ctx.lineTo(sx + 13, y);
+      ctx.lineTo(sx + 7, y + h);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawRivets(ctx, x1, y1, x2, y2) {
+    this._drawRivet(ctx, x1, y1);
+    this._drawRivet(ctx, x2, y2);
+  }
+
+  _drawRivet(ctx, x, y) {
+    ctx.fillStyle = "#0e1720";
+    ctx.beginPath();
+    ctx.arc(x, y + 1, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#7a98b3";
+    ctx.beginPath();
+    ctx.arc(x, y, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+};
