@@ -21,6 +21,10 @@ DQ.Game = class Game {
       ...this.level.data.coilMountPreview,
       ionTarget: this.level.data.ionTarget
     });
+    this.wind = new DQ.WindSystem(
+      DQ.CONFIG.WORLD_WIDTH,
+      DQ.CONFIG.WORLD_HEIGHT
+    );
     this.player = new DQ.Player(
       this.level.data.spawn.x,
       this.level.data.spawn.y
@@ -53,6 +57,7 @@ DQ.Game = class Game {
     this.runTimer = 0;
     this.score = 0;
     this.quadrupole.reset();
+    if (this.wind) this.wind.reset();
     this.player.reset(this.level.data.spawn.x, this.level.data.spawn.y);
 
     this.ui.titleScreen.classList.add("hidden");
@@ -75,6 +80,7 @@ DQ.Game = class Game {
     this.ui.hud.classList.add("hidden");
     this.ui.gameplayHint.classList.add("hidden");
     if (this.ui.tutorialBanner) this.ui.tutorialBanner.classList.add("hidden");
+    if (this.ui.windWarning) this.ui.windWarning.classList.add("hidden");
     if (this.ui.telemetryPanel) {
       this.ui.telemetryPanel.classList.add("hidden");
     }
@@ -86,6 +92,7 @@ DQ.Game = class Game {
     this.score += 250; // Level completion bonus
     this._syncHud();
     if (this.ui.tutorialBanner) this.ui.tutorialBanner.classList.add("hidden");
+    if (this.ui.windWarning) this.ui.windWarning.classList.add("hidden");
     if (this.ui.gameplayHint) this.ui.gameplayHint.classList.add("hidden");
     if (this.ui.winScreen) {
       this.ui.winScore.textContent = String(this.score).padStart(4, "0");
@@ -174,6 +181,12 @@ DQ.Game = class Game {
           this._completeLevel();
         }
       });
+      if (this.wind) {
+        this.wind.update(dt, this.player, this.level.platforms, this.level.worldBounds, () => {
+          this.score += 15;
+          this._syncHud();
+        });
+      }
       this.player.update(dt, this.input, this.level.platforms, this.level.worldBounds);
 
       this._hudSyncTimer += dt;
@@ -204,6 +217,22 @@ DQ.Game = class Game {
       this.ui.hudCoil.className = `hud-value mono coil-badge ${qs.active ? (qs.polarity > 0 ? "pole-red" : "pole-blue") : "idle"}`;
       this.ui.hudPolarity.textContent = qs.polarityLabel;
       this.ui.hudIons.textContent = `${qs.ionsCollected}/${qs.ionTarget}`;
+    }
+
+    if (this.ui.windWarning && this.wind && this.state === "playing") {
+      const ws = this.wind.getStatus(this.player);
+      const arrow = ws.direction > 0 ? "→" : "←";
+      if (ws.state === "warning") {
+        this.ui.windWarning.textContent = `⚠ WIND WARNING ${arrow} ${ws.strengthLevel}`;
+        this.ui.windWarning.className = "wind-warning warning";
+      } else if (ws.state === "gust") {
+        this.ui.windWarning.textContent = ws.sheltered
+          ? `SHELTERED (${ws.strengthLevel} ${arrow})`
+          : `WIND GUST ${arrow} ${ws.strengthLevel}`;
+        this.ui.windWarning.className = `wind-warning ${ws.sheltered ? "sheltered" : "gust"}`;
+      } else {
+        this.ui.windWarning.className = "wind-warning hidden";
+      }
     }
   }
 

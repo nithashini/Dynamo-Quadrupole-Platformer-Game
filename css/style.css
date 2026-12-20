@@ -490,6 +490,47 @@ kbd {
   text-align: right;
 }
 
+/* ---------- Phase 6 Wind Warning & Gust Indicator ---------- */
+.wind-warning {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+  z-index: 18;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.wind-warning.warning {
+  color: #fef3c7;
+  background: rgba(217, 119, 6, 0.88);
+  border: 1px solid #fbbf24;
+  animation: wind-pulse 0.6s ease-in-out infinite alternate;
+}
+
+.wind-warning.gust {
+  color: #e0f2fe;
+  background: rgba(14, 116, 144, 0.88);
+  border: 1px solid #38bdf8;
+}
+
+.wind-warning.sheltered {
+  color: #d1fae5;
+  background: rgba(6, 95, 70, 0.86);
+  border: 1px solid #34d399;
+}
+
+@keyframes wind-pulse {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.04); }
+}
+
 /* ---------- Phase 4 Tutorial Banner & Level Complete Screen ---------- */
 .tutorial-banner {
   position: absolute;

@@ -21,6 +21,7 @@
       hudIons: document.getElementById("hud-ions"),
       titleScreen: document.getElementById("title-screen"),
       tutorialBanner: document.getElementById("tutorial-banner"),
+      windWarning: document.getElementById("wind-warning"),
       winScreen: document.getElementById("win-screen"),
       winScore: document.getElementById("win-score"),
       winTime: document.getElementById("win-time"),

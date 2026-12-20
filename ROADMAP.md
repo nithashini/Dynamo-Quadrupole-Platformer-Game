@@ -10,7 +10,7 @@ Structure: **5 playable levels × 4 development phases = 20 total phases**.
 
 ## Level 2: Wind Turbine Crossing
 - [ ] **Phase 5:** Level 2 layout, elevated turbine bays & level selection screen foundation.
-- [ ] **Phase 6:** Wind gust zones and lightweight floating tokens pushed by airflow.
+- [x] **Phase 6 (Complete):** Wind gust physics — periodic gusts (`BREEZE` / `GALE` / `TURBINE SURGE`), pre-gust warning banner, wind streak particles, sheltered safe zones, player wind push, and lightweight wind-affected tokens.
 - [ ] **Phase 7:** Magnetic-wind interaction puzzles linking token/ion routing with coil bursts.
 - [ ] **Phase 8:** Level 2 completion flow, timer targets, progress saving (`localStorage`), and balance testing.
 

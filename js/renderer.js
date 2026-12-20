@@ -84,6 +84,11 @@ DQ.Renderer = class Renderer {
       game.quadrupole.draw(ctx);
     }
 
+    // Layer 2.8: Wind safe zones, lightweight tokens & wind streaks (Phase 6)
+    if (game.wind) {
+      game.wind.draw(ctx);
+    }
+
     // Layer 3: Player engineer
     game.player.draw(ctx);
 
