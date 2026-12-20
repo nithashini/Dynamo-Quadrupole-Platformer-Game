@@ -18,7 +18,7 @@ Structure: **5 playable levels × 4 development phases = 20 total phases**.
 - [x] **Phase 9 (Complete):** Multiple magnetic nodes — 3-node Quadrupole Network (`NODE A`, `NODE B`, `NODE C`) in Level 3 with independent mouse activation/polarity, inter-node ion focusing, interconnected platforms, and HUD active-node counter.
 - [x] **Phase 10 (Complete):** Advanced alternating magnetic fields — independent node polarity & strength tiers (`LOW`/`MED`/`HIGH` via `F`), polarity mismatch warning feedback, directional field flow, and soft ion containment corridor.
 - [x] **Phase 11 (Complete):** Advanced ion routing — multi-port ion spawns, `CP1`/`CP2` routing checkpoints along the winding tube, and sequence bonus (`+40` pts) when ions clear all checkpoints into the receiver.
-- [ ] **Phase 12:** Level 3 alternating phase cascades, HUD node indicators, and win/loss verification.
+- [x] **Phase 12 (Complete):** Complete Level 3 (Quadrupole Network) — 3-node magnetic network, `CP1`/`CP2` ion routing, `8` ion + `3` token objective, `110s` timer, win/lose screens, and Level 4 unlock saved to `localStorage`.
 
 ## Level 4: Backspin Crisis
 - [ ] **Phase 13:** Level 4 high-pressure dynamo shaft layout & visual hazard language.

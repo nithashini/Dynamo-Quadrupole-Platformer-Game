@@ -37,6 +37,7 @@
       btnLvl1: document.getElementById("btn-lvl-1"),
       btnLvl2: document.getElementById("btn-lvl-2"),
       btnLvl3: document.getElementById("btn-lvl-3"),
+      btnLvl4: document.getElementById("btn-lvl-4"),
       gameplayHint: document.getElementById("gameplay-hint"),
       telemetryPanel: document.getElementById("telemetry-panel"),
       telState: document.getElementById("tel-state"),
@@ -66,7 +67,7 @@
     });
 
     const refreshLevelButtons = () => {
-      const buttons = [ui.btnLvl1, ui.btnLvl2, ui.btnLvl3];
+      const buttons = [ui.btnLvl1, ui.btnLvl2, ui.btnLvl3, ui.btnLvl4];
       buttons.forEach((btn, idx) => {
         if (!btn) return;
         const lvl = idx + 1;
@@ -78,6 +79,12 @@
           btn.textContent = game.unlockedLevel >= 3
             ? "L3 · Quadrupole Network"
             : "L3 · Quadrupole Network 🔒";
+        } else if (lvl === 4) {
+          btn.disabled = true;
+          btn.classList.add("locked");
+          btn.textContent = game.unlockedLevel >= 4
+            ? "L4 · Backspin Crisis (Phase 13)"
+            : "L4 · Backspin Crisis 🔒";
         } else if (unlocked || lvl <= 2) {
           btn.disabled = false;
           btn.classList.remove("locked");

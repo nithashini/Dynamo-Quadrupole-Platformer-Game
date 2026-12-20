@@ -76,7 +76,7 @@ DQ.LEVELS = {
   3: {
     id: 3,
     name: "Quadrupole Network",
-    phaseLabel: "L3 · P9",
+    phaseLabel: "L3 · P12",
     ionTarget: 8,
     tokenTarget: 3,
     timeLimit: 110,

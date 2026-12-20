@@ -155,7 +155,11 @@ DQ.Game = class Game {
       this.ui.winIons.textContent = `${qs.ionsCollected} / ${qs.ionTarget}`;
       if (this.ui.btnNextLevel) {
         this.ui.btnNextLevel.textContent =
-          this.currentLevelId === 1 ? "PROCEED TO LEVEL 2" : "PROCEED TO LEVEL 3";
+          this.currentLevelId === 1
+            ? "PROCEED TO LEVEL 2"
+            : this.currentLevelId === 2
+              ? "PROCEED TO LEVEL 3"
+              : "PROCEED TO LEVEL 4";
       }
       this.ui.winScreen.classList.remove("hidden");
     }
