@@ -40,6 +40,37 @@ DQ.LEVELS = {
       // Upper-right turbine exit deck
       { x: 994, y: 368, w: 250, h: 28, style: "steel", solid: true, hazardTrim: true }
     ]
+  },
+
+  2: {
+    id: 2,
+    name: "Wind Turbine Crossing",
+    phaseLabel: "L2 · P8",
+    ionTarget: 6,
+    tokenTarget: 3,
+    timeLimit: 90,
+    spawn: { x: 90, y: 524 },
+    exit: { x: 1122, y: 272, w: 66, h: 96 },
+    coilMountPreview: { x: 640, y: 248, radius: 76 },
+    platforms: [
+      // Left & right concrete decks
+      { x: 0, y: 580, w: 320, h: 140, style: "concrete", solid: true },
+      { x: 960, y: 580, w: 320, h: 140, style: "concrete", solid: true },
+
+      // Lower-mid turbine crossing catwalk
+      { x: 430, y: 560, w: 420, h: 24, style: "catwalk", solid: true, hazardTrim: true },
+
+      // Left & right mid-level wind-swept ledges
+      { x: 210, y: 452, w: 190, h: 24, style: "catwalk", solid: true },
+      { x: 880, y: 452, w: 190, h: 24, style: "catwalk", solid: true },
+
+      // Center observation deck
+      { x: 515, y: 392, w: 250, h: 26, style: "steel", solid: true, hazardTrim: true },
+
+      // Upper-left & upper-right balconies
+      { x: 64, y: 344, w: 200, h: 24, style: "steel", solid: true },
+      { x: 994, y: 368, w: 250, h: 28, style: "steel", solid: true, hazardTrim: true }
+    ]
   }
 };
 

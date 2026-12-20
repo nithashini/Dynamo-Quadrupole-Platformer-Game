@@ -638,6 +638,55 @@ kbd {
   color: var(--copper-bright);
 }
 
+.level-select {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.lvl-btn {
+  padding: 7px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(20, 32, 44, 0.85);
+  border: 1px solid rgba(72, 98, 122, 0.55);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.lvl-btn:hover:not(:disabled) {
+  color: var(--text-main);
+  border-color: var(--cyan);
+}
+
+.lvl-btn.active {
+  color: #071018;
+  background: var(--cyan);
+  border-color: #bae6fd;
+}
+
+.lvl-btn.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lose-title {
+  font-size: clamp(24px, 3.8vw, 34px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-main);
+}
+
+.lose-title .accent-red {
+  color: #f87171;
+  text-shadow: 0 0 18px rgba(248, 113, 113, 0.35);
+}
+
 /* ---------- Gameplay Bottom Hint ---------- */
 .gameplay-hint {
   position: absolute;

@@ -30,6 +30,13 @@
       btnRestart: document.getElementById("btn-restart"),
       btnNextLevel: document.getElementById("btn-next-level"),
       nextLevelNote: document.getElementById("next-level-note"),
+      loseScreen: document.getElementById("lose-screen"),
+      loseReason: document.getElementById("lose-reason"),
+      btnLoseRestart: document.getElementById("btn-lose-restart"),
+      btnLoseMenu: document.getElementById("btn-lose-menu"),
+      btnLvl1: document.getElementById("btn-lvl-1"),
+      btnLvl2: document.getElementById("btn-lvl-2"),
+      btnLvl3: document.getElementById("btn-lvl-3"),
       gameplayHint: document.getElementById("gameplay-hint"),
       telemetryPanel: document.getElementById("telemetry-panel"),
       telState: document.getElementById("tel-state"),
@@ -58,11 +65,62 @@
       canvas.focus?.();
     });
 
+    const refreshLevelButtons = () => {
+      const buttons = [ui.btnLvl1, ui.btnLvl2, ui.btnLvl3];
+      buttons.forEach((btn, idx) => {
+        if (!btn) return;
+        const lvl = idx + 1;
+        const unlocked = lvl <= game.unlockedLevel && Boolean(DQ.LEVELS[lvl]);
+        btn.classList.toggle("active", game.currentLevelId === lvl);
+        if (lvl === 3) {
+          btn.disabled = game.unlockedLevel < 3;
+          btn.classList.toggle("locked", game.unlockedLevel < 3);
+          btn.textContent = game.unlockedLevel >= 3
+            ? "L3 · Quadrupole Network (Phase 9)"
+            : "L3 · Quadrupole Network 🔒";
+        } else if (unlocked || lvl <= 2) {
+          btn.disabled = false;
+          btn.classList.remove("locked");
+        }
+      });
+    };
+
+    if (ui.btnLvl1) {
+      ui.btnLvl1.addEventListener("click", () => {
+        game.selectLevel(1);
+        refreshLevelButtons();
+      });
+    }
+    if (ui.btnLvl2) {
+      ui.btnLvl2.addEventListener("click", () => {
+        game.selectLevel(2);
+        refreshLevelButtons();
+      });
+    }
+
     ui.btnNextLevel.addEventListener("click", () => {
-      if (ui.nextLevelNote) {
+      if (game.currentLevelId === 1) {
+        game.enterPlay(2);
+        refreshLevelButtons();
+      } else if (ui.nextLevelNote) {
         ui.nextLevelNote.classList.remove("hidden");
+        refreshLevelButtons();
       }
     });
+
+    if (ui.btnLoseRestart) {
+      ui.btnLoseRestart.addEventListener("click", () => {
+        game.enterPlay(game.currentLevelId);
+      });
+    }
+    if (ui.btnLoseMenu) {
+      ui.btnLoseMenu.addEventListener("click", () => {
+        game.returnToMenu();
+        refreshLevelButtons();
+      });
+    }
+
+    refreshLevelButtons();
 
     window.addEventListener("resize", () => {
       game.handleResize();

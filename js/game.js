@@ -16,7 +16,9 @@ DQ.Game = class Game {
       DQ.CONFIG.WORLD_WIDTH,
       DQ.CONFIG.WORLD_HEIGHT
     );
-    this.level = new DQ.Level(DQ.CONFIG.CURRENT_LEVEL);
+    this.currentLevelId = DQ.CONFIG.CURRENT_LEVEL;
+    this.unlockedLevel = this._loadUnlockedLevel();
+    this.level = new DQ.Level(this.currentLevelId);
     this.quadrupole = new DQ.QuadrupoleSystem({
       ...this.level.data.coilMountPreview,
       ionTarget: this.level.data.ionTarget
@@ -30,7 +32,7 @@ DQ.Game = class Game {
       this.level.data.spawn.y
     );
 
-    this.state = "menu"; // "menu" | "playing" | "won"
+    this.state = "menu"; // "menu" | "playing" | "won" | "lost"
     this.showTelemetry = true;
     this.elapsedTime = 0;
     this.runTimer = 0;
@@ -46,13 +48,46 @@ DQ.Game = class Game {
     this._syncTelemetry();
   }
 
+  _loadUnlockedLevel() {
+    try {
+      const saved = parseInt(localStorage.getItem("dq_unlocked_level"), 10);
+      return Number.isFinite(saved) && saved >= 1 ? saved : 1;
+    } catch {
+      return 1;
+    }
+  }
+
+  _saveUnlockedLevel(levelNum) {
+    this.unlockedLevel = Math.max(this.unlockedLevel, levelNum);
+    try {
+      localStorage.setItem("dq_unlocked_level", String(this.unlockedLevel));
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+
+  selectLevel(levelId) {
+    if (!DQ.LEVELS[levelId]) return;
+    this.currentLevelId = levelId;
+    this.level = new DQ.Level(levelId);
+    this.quadrupole = new DQ.QuadrupoleSystem({
+      ...this.level.data.coilMountPreview,
+      ionTarget: this.level.data.ionTarget
+    });
+    this.player.reset(this.level.data.spawn.x, this.level.data.spawn.y);
+    this._syncHud();
+  }
+
   start() {
     if (this._rafId !== null) return;
     this._lastTimestamp = performance.now();
     this._rafId = requestAnimationFrame(this._loop);
   }
 
-  enterPlay() {
+  enterPlay(levelId = this.currentLevelId) {
+    if (levelId !== this.currentLevelId) {
+      this.selectLevel(levelId);
+    }
     this.state = "playing";
     this.runTimer = 0;
     this.score = 0;
@@ -62,10 +97,13 @@ DQ.Game = class Game {
 
     this.ui.titleScreen.classList.add("hidden");
     if (this.ui.winScreen) this.ui.winScreen.classList.add("hidden");
+    if (this.ui.loseScreen) this.ui.loseScreen.classList.add("hidden");
     if (this.ui.nextLevelNote) this.ui.nextLevelNote.classList.add("hidden");
     this.ui.hud.classList.remove("hidden");
     this.ui.gameplayHint.classList.remove("hidden");
-    if (this.ui.tutorialBanner) this.ui.tutorialBanner.classList.remove("hidden");
+    if (this.ui.tutorialBanner) {
+      this.ui.tutorialBanner.classList.toggle("hidden", this.currentLevelId !== 1);
+    }
     this._updateTelemetryVisibility();
 
     this.renderer.resize();
@@ -77,6 +115,7 @@ DQ.Game = class Game {
     this.state = "menu";
     this.ui.titleScreen.classList.remove("hidden");
     if (this.ui.winScreen) this.ui.winScreen.classList.add("hidden");
+    if (this.ui.loseScreen) this.ui.loseScreen.classList.add("hidden");
     this.ui.hud.classList.add("hidden");
     this.ui.gameplayHint.classList.add("hidden");
     if (this.ui.tutorialBanner) this.ui.tutorialBanner.classList.add("hidden");
@@ -87,9 +126,20 @@ DQ.Game = class Game {
     this.renderer.resize();
   }
 
+  _checkLevelGoal() {
+    if (this.state !== "playing") return;
+    const qs = this.quadrupole.getStatus();
+    const tokenTarget = this.level.data.tokenTarget || 0;
+    const ws = this.wind ? this.wind.getStatus(this.player) : { tokensCollected: 0 };
+    if (qs.goalReached && ws.tokensCollected >= tokenTarget) {
+      this._completeLevel();
+    }
+  }
+
   _completeLevel() {
     this.state = "won";
     this.score += 250; // Level completion bonus
+    this._saveUnlockedLevel(this.currentLevelId + 1);
     this._syncHud();
     if (this.ui.tutorialBanner) this.ui.tutorialBanner.classList.add("hidden");
     if (this.ui.windWarning) this.ui.windWarning.classList.add("hidden");
@@ -99,7 +149,24 @@ DQ.Game = class Game {
       this.ui.winTime.textContent = this.ui.hudTimer.textContent;
       const qs = this.quadrupole.getStatus();
       this.ui.winIons.textContent = `${qs.ionsCollected} / ${qs.ionTarget}`;
+      if (this.ui.btnNextLevel) {
+        this.ui.btnNextLevel.textContent =
+          this.currentLevelId === 1 ? "PROCEED TO LEVEL 2" : "PROCEED TO LEVEL 3";
+      }
       this.ui.winScreen.classList.remove("hidden");
+    }
+  }
+
+  _failLevel(reason) {
+    this.state = "lost";
+    if (this.ui.tutorialBanner) this.ui.tutorialBanner.classList.add("hidden");
+    if (this.ui.windWarning) this.ui.windWarning.classList.add("hidden");
+    if (this.ui.gameplayHint) this.ui.gameplayHint.classList.add("hidden");
+    if (this.ui.loseReason && reason) {
+      this.ui.loseReason.textContent = reason;
+    }
+    if (this.ui.loseScreen) {
+      this.ui.loseScreen.classList.remove("hidden");
     }
   }
 
@@ -174,17 +241,21 @@ DQ.Game = class Game {
       }
 
       this.runTimer += dt;
+      if (this.level.data.timeLimit && this.runTimer >= this.level.data.timeLimit) {
+        this._failLevel("Time expired before all ions and wind tokens were secured.");
+        return;
+      }
+
       this.quadrupole.update(dt, this.input, () => {
         this.score += 25;
         this._syncHud();
-        if (this.quadrupole.getStatus().goalReached && this.state === "playing") {
-          this._completeLevel();
-        }
+        this._checkLevelGoal();
       });
       if (this.wind) {
         this.wind.update(dt, this.player, this.level.platforms, this.level.worldBounds, () => {
           this.score += 30;
           this._syncHud();
+          this._checkLevelGoal();
         });
       }
       this.player.update(dt, this.input, this.level.platforms, this.level.worldBounds);
@@ -203,8 +274,11 @@ DQ.Game = class Game {
     this.ui.hudZone.textContent = this.level.data.name;
     this.ui.hudScore.textContent = String(this.score).padStart(4, "0");
 
-    const mins = Math.floor(this.runTimer / 60);
-    const secs = Math.floor(this.runTimer % 60);
+    const displayTime = this.level.data.timeLimit
+      ? Math.max(0, this.level.data.timeLimit - this.runTimer)
+      : this.runTimer;
+    const mins = Math.floor(displayTime / 60);
+    const secs = Math.floor(displayTime % 60);
     this.ui.hudTimer.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 
     const pct = Math.max(0, Math.min(100, (this.player.health / this.player.maxHealth) * 100));

@@ -92,6 +92,18 @@
             </button>
           </div>
 
+          <div class="level-select" aria-label="Level Selection">
+            <button id="btn-lvl-1" class="lvl-btn active" type="button" data-level="1">
+              L1 · Magnetic Awakening
+            </button>
+            <button id="btn-lvl-2" class="lvl-btn" type="button" data-level="2">
+              L2 · Wind Turbine Crossing
+            </button>
+            <button id="btn-lvl-3" class="lvl-btn locked" type="button" data-level="3" disabled>
+              L3 · Quadrupole Network 🔒
+            </button>
+          </div>
+
           <div class="controls-strip" aria-label="Controls">
             <span class="ctrl-item"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Move</span>
             <span class="ctrl-item"><kbd>Space</kbd> Jump</span>
@@ -169,8 +181,24 @@
             <button id="btn-next-level" class="btn-primary" type="button">PROCEED TO LEVEL 2</button>
           </div>
           <p id="next-level-note" class="next-level-note hidden">
-            Level 2: <strong>Wind Turbine Crossing</strong> begins in Phase 5.
+            Level 3: <strong>Quadrupole Network</strong> unlocked! (Begins in Phase 9)
           </p>
+        </div>
+      </section>
+
+      <!-- Lose Screen Overlay (Phase 8) -->
+      <section id="lose-screen" class="overlay hidden" aria-label="Level Failed">
+        <div class="title-card win-card">
+          <p class="eyebrow">SECTOR TIMEOUT · TURBINE UNSTABLE</p>
+          <h2 class="lose-title">CONTAINMENT <span class="accent-red">LOST</span></h2>
+          <p id="lose-reason" class="subtitle">
+            Time expired before all ions and wind tokens were secured.
+          </p>
+
+          <div class="win-actions">
+            <button id="btn-lose-restart" class="btn-primary" type="button">RESTART LEVEL</button>
+            <button id="btn-lose-menu" class="btn-secondary" type="button">MAIN MENU</button>
+          </div>
         </div>
       </section>
 
